@@ -1,7 +1,7 @@
 // Minimal app-shell cache so the PWA opens instantly and installs cleanly.
 // Never intercepts the GitHub API. The MediaPipe runtime/models are the one
 // cross-origin exception — see TRACKER_CACHE.
-const CACHE_NAME = "bpb-shell-v598";
+const CACHE_NAME = "bpb-shell-v599";
 
 // Pinned MediaPipe runtime + models (~15 MB). The URLs are version-pinned
 // and never change, so they're served cache-first from their own cache,
@@ -15,8 +15,8 @@ function isTrackerAsset(url) {
 const SHELL_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=381",
-  "./app.js?v=407",
+  "./style.css?v=382",
+  "./app.js?v=408",
   "./ghost-effect.js",
   "./assets/sounds/boo-laugh.mp3",
   "./wheel-mode.js?v=4",
@@ -44,7 +44,7 @@ const SHELL_FILES = [
   "./vendor/topojson-client.min.js",
   "./vendor/countries-110m.json",
   "./groups.js",
-  "./feed.js?v=2",
+  "./feed.js?v=3",
   "./recap.js?v=2",
   "./group-recap.js?v=1",
   "./sync.js",
@@ -65,7 +65,7 @@ const SHELL_FILES = [
   "./screens/poker-collection.js?v=4",
   "./screens/settings.js",
   "./screens/explore-modes.js?v=156",
-  "./screens/trophies.js?v=2",
+  "./screens/trophies.js?v=3",
   "./screens/mode-icons.js?v=7",
   "./screens/modifiers.js?v=102",
   "./screens/users.js",

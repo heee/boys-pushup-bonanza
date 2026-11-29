@@ -137,8 +137,8 @@ import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycl
 import { weightModifierText } from "./screens/settings.js";
 import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=156";
 import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=7";
-import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=2";
-import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=2";
+import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=3";
+import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=3";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
 import { orderedUserNames, renameCachedIdentity, userSelectionModel, visibleUserSessions } from "./screens/users.js";
 import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=16";
@@ -18611,7 +18611,7 @@ function feedCardContent(item) {
     case "pr": return {
       tone: "gold", kicker: "Personal record", icon: trophyIconHTML({ kind: "stat", id: "award" }),
       headline: `${name(item.user)} smashed a ${escapeHtml(activityLabel(item.exercise, true))} PR`,
-      stat: feedPrValue(item), sub: `prev best ${feedPrPrevious(item)}`,
+      stat: feedPrValue(item), sub: `prev ${feedPrPrevious(item)}`,
     };
     case "cock": return {
       tone: "flame", kicker: "Cock Mode", icon: modeIconSvg("cock"),
@@ -18622,7 +18622,7 @@ function feedCardContent(item) {
       return {
         tone: "flame", kicker: "Chase", icon: modeIconSvg("chase"),
         headline: `${name(item.user)} passed ${item.rival ? name(item.rival) : "the leader"}${period ? ` for the ${period} lead` : ""}`,
-        stat: formatNumber(item.session.count), sub: `pushups${item.lead ? ` · now ${formatNumber(item.lead)} ahead` : ""}`,
+        stat: formatNumber(item.session.count), sub: `pushups${item.lead ? ` · +${formatNumber(item.lead)}` : ""}`,
       };
     }
     case "milestone": return {
@@ -18635,17 +18635,17 @@ function feedCardContent(item) {
     };
     case "daily1": return {
       tone: "gold", kicker: "Daily #1", icon: "👑",
-      headline: `${names(item.winners)} took #1 on ${escapeHtml(new Date(item.periodStart).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}`,
-      stat: formatNumber(item.value), sub: `pushups · ${item.field} in the running`,
+      headline: `${names(item.winners)} took ${escapeHtml(new Date(item.periodStart).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))}`,
+      stat: formatNumber(item.value), sub: "pushups",
     };
     case "weekly1": return {
       tone: "gold", kicker: "Weekly #1", icon: "👑",
       headline: `${names(item.winners)} won the week of ${escapeHtml(new Date(item.periodStart).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}`,
-      stat: formatNumber(item.value), sub: `pushups · ${item.field} in the running`,
+      stat: formatNumber(item.value), sub: "pushups",
     };
     case "trophy": return {
       tone: `tier tier-${item.trophy.tierId}`, kicker: `${item.trophy.tierLabel} trophy`, icon: trophyIconHTML(item.trophy.icon),
-      headline: `${name(item.user)} earned ${escapeHtml(item.trophy.tierLabel)} · ${escapeHtml(item.trophy.title)}`,
+      headline: `${name(item.user)} · ${escapeHtml(item.trophy.title)}`,
       sub: escapeHtml(item.trophy.goalLabel),
     };
     case "horse": {
@@ -18674,21 +18674,23 @@ function feedCardHTML(item, index) {
   if (!c) return "";
   const fresh = feedFresh.has(item.id) ? " is-fresh" : "";
   const owner = item.owners[0];
+  // Compact: avatar | kicker row (icon · KICKER · time · +) over one
+  // headline line with the stat folded in ("… PR · 95 prev best 41").
+  const stat = c.stat || c.sub
+    ? ` <span class="feed-card-stat">${c.stat ? `<span class="feed-card-num">${c.stat}</span>` : ""}${c.sub ? ` <span class="feed-card-sub">${c.sub}</span>` : ""}</span>`
+    : "";
   return `<article class="feed-item feed-card tone-${c.tone}${fresh}" data-feed-id="${escapeHtml(item.id)}">
-    <div class="feed-card-top">
-      <span class="feed-card-icon is-stroke" aria-hidden="true">${c.icon}</span>
-      <span class="feed-card-kicker">${escapeHtml(c.kicker)}</span>
-      <span class="feed-card-time">${feedTimeLabel(item.at)}</span>
-      ${feedInlineAddHTML(item, index)}
-    </div>
-    <div class="feed-card-body">
-      ${owner ? avatarCircleHTML(avatarForUser(owner), "2.2rem") : ""}
-      <div class="feed-card-text">
-        <div class="feed-card-headline">${c.headline}</div>
-        ${c.stat || c.sub ? `<div class="feed-card-stat">${c.stat ? `<span class="feed-card-num">${c.stat}</span>` : ""}${c.sub ? `<span class="feed-card-sub">${c.sub}</span>` : ""}</div>` : ""}
+    ${owner ? avatarCircleHTML(avatarForUser(owner), "1.7rem") : ""}
+    <div class="feed-card-main">
+      <div class="feed-card-top">
+        <span class="feed-card-icon is-stroke" aria-hidden="true">${c.icon}</span>
+        <span class="feed-card-kicker">${escapeHtml(c.kicker)}</span>
+        <span class="feed-card-time">${feedTimeLabel(item.at)}</span>
+        ${feedInlineAddHTML(item, index)}
       </div>
+      <div class="feed-card-headline">${c.headline}${stat}</div>
+      ${feedReactsHTML(item, index)}
     </div>
-    ${feedReactsHTML(item, index)}
   </article>`;
 }
 

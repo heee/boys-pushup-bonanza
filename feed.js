@@ -3,7 +3,7 @@
 // helpers. Every item id is stable across rebuilds: it's the key reactions
 // are stored under.
 import { expandHollandProjections, periodStart } from "./stats.js?v=2";
-import { streakSeries } from "./screens/trophies.js?v=2";
+import { streakSeries } from "./screens/trophies.js?v=3";
 
 export const FEED_REACTIONS = Object.freeze(["💪", "🔥", "😂", "👑", "😤", "👏", "💀", "🫡", "🐐", "🤡", "😮"]);
 export const BURST_GAP_MS = 2 * 60 * 60 * 1000;

@@ -157,7 +157,9 @@ export function formatTrophyValue(card, v) {
 function thresholdLabel(card, i) {
   if (card.tierLabels?.[i]) return card.tierLabels[i];
   const value = formatTrophyValue(card, card.thresholds[i]);
-  return card.unit && !card.valueLabel ? `${value} ${card.unit}` : value;
+  // "1 wins" → "1 win", "1 passes" → "1 pass".
+  const unit = card.thresholds[i] === 1 && card.unit ? card.unit.replace(/(ss)es$|s$/, "$1") : card.unit;
+  return card.unit && !card.valueLabel ? `${value} ${unit}` : value;
 }
 
 // Whole case for one user. `sessions` = that user's raw sessions;
