@@ -44,11 +44,20 @@ export function shouldShowWorld(activityBounds, worldWidth, threshold = 0.55) {
 
 // Greedy label culling: biggest totals win, any later pill whose box would
 // overlap a kept one is dropped. Boxes are { x, y, w, h } centred on x,y.
-export function cullLabels(labels, gap = 2) {
+export function cullLabels(labels, gap = 2, { obstacles = [], bounds = null } = {}) {
   const kept = [];
   const overlaps = (a, b) => Math.abs(a.x - b.x) * 2 < a.w + b.w + gap * 2 && Math.abs(a.y - b.y) * 2 < a.h + b.h + gap * 2;
+  const inBounds = (l) => !bounds || (l.x - l.w / 2 >= 0 && l.x + l.w / 2 <= bounds.w && l.y - l.h / 2 >= 0 && l.y + l.h / 2 <= bounds.h);
+  const clearOfLabels = (cand) => !kept.some((other) => overlaps(cand, other));
+  const clearOfDots = (cand) => !obstacles.some((o) => o.id !== cand.id && overlaps(cand, o));
   for (const label of [...labels].sort((a, b) => b.total - a.total)) {
-    if (!kept.some((other) => overlaps(label, other))) kept.push(label);
+    // Preferred spot, then the label's fallbacks (e.g. below / beside its
+    // dot) — each must stay clear of placed labels, other dots and the map
+    // edge. Last resort: the preferred spot if only a dot is in the way.
+    const candidates = [label, ...(label.alts || []).map((pos) => ({ ...label, ...pos }))];
+    const spot = candidates.find((cand) => (cand === label || inBounds(cand)) && clearOfLabels(cand) && clearOfDots(cand))
+      || (clearOfLabels(label) ? label : null);
+    if (spot) kept.push(spot);
   }
   return kept;
 }

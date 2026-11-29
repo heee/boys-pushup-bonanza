@@ -6676,6 +6676,7 @@ body:has(#screen-challenge-detail.active) #app {
 .home-page.is-offstage { max-height: var(--home-page-h); overflow: hidden; }
 .home-page-start {
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.6rem;
+  padding-bottom: var(--home-start-reserve, 0px);
 }
 #screen-workout #device-location-row { transition: opacity 0.2s; }
 #screen-workout.home-feed-active #device-location-row { opacity: 0; pointer-events: none; }

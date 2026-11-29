@@ -192,7 +192,7 @@ import { buildGroupMonthRecap, exportGroupRecapImage, groupRecapSeenKey, HOUSTON
 import { SHARE_TONE_KEY, SHARE_TONES, addTonedLines, currentShareTone, pickToned, tagTones } from "./share-tone.js";
 import { SHARE_TONE_RATINGS } from "./share-tone-ratings.js";
 import { APP_SHARE_EXTRA_LINES } from "./share-lines-app.js";
-import { compactCount, cullLabels, fitTransform, heatLevel, ISO2_TO_NUMERIC, shouldShowWorld, unionBounds } from "./roadtrip-map.js";
+import { compactCount, cullLabels, fitTransform, heatLevel, ISO2_TO_NUMERIC, shouldShowWorld, unionBounds } from "./roadtrip-map.js?v=2";
 import { deriveSquatThresholds, estimateSquatRange, replaySquatCalibration, squatCalibrationValid, squatSwing, SQUAT_MIN_SWING } from "./modes/squat.js";
 import { createClapGestureDetector } from "./modes/clap-gesture.js";
 import { KETTLEBELL_WORKOUTS, kettlebellExercise, kettlebellWorkoutById } from "./modes/kettlebell-workouts.js";
@@ -6883,16 +6883,23 @@ async function renderRoadtripMap({ animate = false } = {}) {
     const y = m.xy[1] * view.k + view.ty;
     const w = (m.label.length * 7.4 + 14) / pxPerUnit;
     const h = 18 / pxPerUnit;
-    return { ...m, x, y: y - (m.kind === "city" ? m.r + 12 : 13) / pxPerUnit, w, h };
+    // Above the dot by default; a crowded city label falls back to below,
+    // left or right of its own dot rather than disappearing.
+    const gapUnits = (m.kind === "city" ? m.r + 12 : 13) / pxPerUnit;
+    const side = (m.kind === "city" ? m.r + 4 : 0) / pxPerUnit + w / 2;
+    const alts = m.kind === "city" ? [{ y: y + gapUnits }, { x: x - side, y }, { x: x + side, y }] : [];
+    return { ...m, x, y: y - gapUnits, dotY: y, w, h, alts };
   }).filter((m) => m.x > 0 && m.x < MAP_W && m.y > 0 && m.y < MAP_H);
-  const labelled = new Set(cullLabels(placed).map((m) => m.id));
+  const dotRects = placed.filter((m) => m.kind === "city").map((m) => ({ id: m.id, x: m.x, y: m.dotY, w: (m.r * 2 + 4) / pxPerUnit, h: (m.r * 2 + 4) / pxPerUnit }));
+  const labelled = new Map(cullLabels(placed, 2, { obstacles: dotRects, bounds: { w: MAP_W, h: MAP_H } }).map((m) => [m.id, m]));
   const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
   $("roadtrip-map-marks").innerHTML = placed.map((m) => {
     const dot = m.kind === "city"
       ? `<button type="button" class="roadtrip-map-dot${state.roadtripMapCity ? (m.id === state.roadtripMapCity ? " is-selected" : " is-dimmed") : ""}" data-map-city="${escapeHtml(m.id)}" style="left:${pct(m.x, MAP_W)};top:${pct(m.xy[1] * view.k + view.ty, MAP_H)};width:${m.r * 2}px;height:${m.r * 2}px${m.color ? `;--dot-color:${m.color}` : ""}" aria-label="${escapeHtml(m.name)}: ${formatNumber(m.total)} reps"></button>`
       : "";
-    const pill = labelled.has(m.id)
-      ? `<span class="roadtrip-map-pill${m.kind === "country" ? " is-country" : ""}" style="left:${pct(m.x, MAP_W)};top:${pct(m.y, MAP_H)}">${m.label}</span>`
+    const at = labelled.get(m.id);
+    const pill = at
+      ? `<span class="roadtrip-map-pill${m.kind === "country" ? " is-country" : ""}" style="left:${pct(at.x, MAP_W)};top:${pct(at.y, MAP_H)}">${m.label}</span>`
       : "";
     return dot + pill;
   }).join("");
@@ -18897,6 +18904,13 @@ function syncHomePagerHeight() {
   const top = main.getBoundingClientRect().top + window.scrollY;
   const h = window.innerHeight - top - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("home-pager-dots").offsetHeight;
   if (h > 0) $("home-pager").style.setProperty("--home-page-h", `${Math.floor(h)}px`);
+  // The location row is fixed above the tab bar, inside that area: reserve
+  // its space so the start page centers between the dots and the row's top.
+  const loc = $("device-location-row");
+  const locRect = loc.getBoundingClientRect();
+  const contentBottom = window.innerHeight - parseFloat(cs.paddingBottom);
+  const reserve = locRect.height > 0 ? Math.max(0, contentBottom - locRect.top) : 0;
+  $("home-pager").style.setProperty("--home-start-reserve", `${Math.ceil(reserve)}px`);
 }
 window.addEventListener("resize", syncHomePagerHeight);
 
