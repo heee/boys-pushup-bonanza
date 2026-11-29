@@ -138,7 +138,7 @@ import { weightModifierText } from "./screens/settings.js";
 import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=156";
 import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=7";
 import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=2";
-import { FEED_REACTIONS, buildFeedItems, feedDayLabel, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=2";
+import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=2";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
 import { orderedUserNames, renameCachedIdentity, userSelectionModel, visibleUserSessions } from "./screens/users.js";
 import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=16";
@@ -18497,27 +18497,15 @@ function feedNames(list) {
   return `${list.slice(0, -1).join(", ")} & ${list[list.length - 1]}`;
 }
 
-function feedSessionValue(s) {
-  if (s.type === "plank" || s.type === "deadhang" || s.mode === "pulse") return formatDuration((Number(s.count) || 0) * 1000);
-  if (s.type === "holland") return `${(Number(s.hollandCycles) || 0).toFixed(1)} cyc`;
-  if (s.type === "chainofpain") return `${(Number(s.chainOfPainCycles) || 0).toFixed(1)} cyc`;
-  if (s.type === "kettlebell") return `${formatNumber(Number(s.kettlebellVolumeLbs) || 0)} lb`;
-  return formatNumber(Number(s.count) || 0);
-}
-
 function feedBurstTotal(sessions) {
   const s0 = sessions[0];
   const sum = (fn) => sessions.reduce((n, s) => n + (Number(fn(s)) || 0), 0);
   if (s0.type === "plank" || s0.type === "deadhang") return formatDuration(sum((s) => s.count) * 1000);
-  if (s0.type === "holland") return `${sum((s) => s.hollandCycles).toFixed(1)} cyc`;
-  if (s0.type === "chainofpain") return `${sum((s) => s.chainOfPainCycles).toFixed(1)} cyc`;
+  if (s0.type === "holland") return `${sum((s) => s.hollandCycles).toFixed(1)} cycles`;
+  if (s0.type === "chainofpain") return `${sum((s) => s.chainOfPainCycles).toFixed(1)} cycles`;
   if (s0.type === "kettlebell") return `${formatNumber(sum((s) => s.kettlebellVolumeLbs))} lb`;
   if (!s0.type && sessions.some((s) => s.mode === "pulse")) return formatNumber(sum((s) => (s.mode === "pulse" ? s.pulseReps : s.count)));
   return formatNumber(sum((s) => s.count));
-}
-
-function feedSessionLabel(s) {
-  return capitalizeFirst(sessionActivityPhrase(s).replace(/^a /, ""));
 }
 
 function feedPrValue(item) {
@@ -18545,40 +18533,75 @@ function feedInlineAddHTML(item, index) {
   return feedAddButtonHTML(" is-inline");
 }
 
-function feedRowHTML(item, index) {
+// Compact right-aligned time: "now", "12m", "4h", "3d", then a date.
+function feedTimeLabel(at) {
+  const minutes = Math.floor(Math.max(0, Date.now() - at) / 60000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h`;
+  if (minutes < 7 * 24 * 60) return `${Math.floor(minutes / 1440)}d`;
+  const d = new Date(at);
+  const opts = { month: "short", day: "numeric" };
+  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "2-digit";
+  return d.toLocaleDateString("en-US", opts);
+}
+
+const FEED_REP_EXERCISES = new Set(["pushups", "squats", "situps", "pullups", "grip"]);
+const FEED_ROUND_WORDS = { holland: "Holland rounds", chainofpain: "Chain of Pain rounds", kettlebell: "kettlebell workouts", planks: "planks", deadhang: "dead hangs" };
+
+// One session as a single phrase with its count: "45 pushups · Ladder",
+// "2:10 plank", "Holland · 3.2 cycles".
+function feedSessionSummary(s) {
+  const ex = feedExercise(s);
+  if (ex === "planks") return `${formatDuration((Number(s.count) || 0) * 1000)} plank`;
+  if (ex === "deadhang") return `${formatDuration((Number(s.count) || 0) * 1000)} dead hang`;
+  if (ex === "holland") return `Holland · ${(Number(s.hollandCycles) || 0).toFixed(1)} cycles`;
+  if (ex === "chainofpain") return `Chain of Pain · ${(Number(s.chainOfPainCycles) || 0).toFixed(1)} cycles`;
+  if (ex === "kettlebell") return `Kettlebell · ${formatNumber(Number(s.kettlebellVolumeLbs) || 0)} lb`;
+  if (s.mode === "pulse") return `${formatNumber(Number(s.pulseReps) || 0)} pushups · Pulse`;
+  const base = `${formatNumber(Number(s.count) || 0)} ${activityLabel(ex)}`;
+  const mode = ex === "pushups" ? sessionModeLabel(s) : "";
+  return mode && mode !== "Classic" ? `${base} · ${mode}` : base;
+}
+
+function feedBurstSummary(sessions, ex) {
+  if (FEED_REP_EXERCISES.has(ex)) return `${sessions.length} sets · ${feedBurstTotal(sessions)} ${activityLabel(ex)}`;
+  return `${sessions.length} ${FEED_ROUND_WORDS[ex] || "sets"} · ${feedBurstTotal(sessions)}`;
+}
+
+function feedRowShell(item, index, { line, extraClass = "", after = "" }) {
   const fresh = feedFresh.has(item.id) ? " is-fresh" : "";
+  return `<article class="feed-item feed-row${extraClass}${fresh}" data-feed-id="${escapeHtml(item.id)}">
+    ${avatarCircleHTML(avatarForUser(item.user), "1.7rem")}
+    <div class="feed-row-main">
+      <div class="feed-row-top">
+        <span class="feed-row-line">${line}</span>
+        <span class="feed-row-time">${feedTimeLabel(item.at)}</span>
+        ${feedInlineAddHTML(item, index)}
+      </div>
+      ${after}
+      ${feedReactsHTML(item, index)}
+    </div>
+  </article>`;
+}
+
+function feedRowHTML(item, index) {
+  const name = `<span class="feed-name">${escapeHtml(item.user)}</span>`;
   if (item.kind === "challengeJoin") {
     const c = item.challenge;
-    return `<article class="feed-item feed-row${fresh}" data-feed-id="${escapeHtml(item.id)}">
-      ${avatarCircleHTML(avatarForUser(item.user), "2rem")}
-      <div class="feed-row-main">
-        <div class="feed-row-line"><span class="feed-name">${escapeHtml(item.user)}</span> joined ${escapeHtml(`${c.emoji || "🎯"} ${c.title}`)}</div>
-        <div class="feed-row-meta">${shortAgoLabel(item.at)}${feedInlineAddHTML(item, index)}</div>
-        ${feedReactsHTML(item, index)}
-      </div>
-    </article>`;
+    return feedRowShell(item, index, { line: `${name} joined ${escapeHtml(`${c.emoji || "🎯"} ${c.title}`)}` });
   }
   const sessions = item.sessions;
   const s0 = sessions[0];
   const burst = sessions.length > 1;
   const expanded = burst && feedExpanded.has(item.id);
-  const line = burst ? `${sessions.length} sets of ${escapeHtml(activityLabel(item.exercise))}` : escapeHtml(feedSessionLabel(s0));
   const modifier = !burst && s0.modifier ? findModifier(s0.modifier) : null;
+  const line = `${name} · ${escapeHtml(burst ? feedBurstSummary(sessions, item.exercise) : feedSessionSummary(s0))}${modifier ? ` <span class="feed-row-modifier">${modifier.icon}</span>` : ""}${burst ? `<span class="feed-burst-chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span>` : ""}`;
   const sets = expanded ? `<div class="feed-sets">${[...sessions].reverse().map((s) => `<button type="button" class="feed-set" data-feed-session="${escapeHtml(s.id)}">
-      <span>${escapeHtml(feedSessionLabel(s))}${s.modifier && findModifier(s.modifier) ? ` ${findModifier(s.modifier).icon}` : ""}</span>
+      <span>${escapeHtml(feedSessionSummary(s))}${s.modifier && findModifier(s.modifier) ? ` ${findModifier(s.modifier).icon}` : ""}</span>
       <span class="feed-set-time">${new Date(sessionTimestamp(s)).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</span>
-      <span class="feed-set-count">${feedSessionValue(s)}</span>
     </button>`).join("")}</div>` : "";
-  return `<article class="feed-item feed-row${burst ? " is-burst" : ""}${expanded ? " is-expanded" : ""}${fresh}" data-feed-id="${escapeHtml(item.id)}">
-    ${avatarCircleHTML(avatarForUser(item.user), "2rem")}
-    <div class="feed-row-main">
-      <div class="feed-row-line"><span class="feed-name">${escapeHtml(item.user)}</span> · ${line}${modifier ? ` <span class="feed-row-modifier">${modifier.icon}</span>` : ""}${burst ? `<span class="feed-burst-chev" aria-hidden="true">${expanded ? "▴" : "▾"}</span>` : ""}</div>
-      <div class="feed-row-meta">${shortAgoLabel(item.at)}${feedInlineAddHTML(item, index)}</div>
-      ${sets}
-      ${feedReactsHTML(item, index)}
-    </div>
-    <div class="feed-row-count">${burst ? feedBurstTotal(sessions) : feedSessionValue(s0)}</div>
-  </article>`;
+  return feedRowShell(item, index, { line, extraClass: `${burst ? " is-burst" : ""}${expanded ? " is-expanded" : ""}`, after: sets });
 }
 
 function feedCardContent(item) {
@@ -18655,7 +18678,7 @@ function feedCardHTML(item, index) {
     <div class="feed-card-top">
       <span class="feed-card-icon is-stroke" aria-hidden="true">${c.icon}</span>
       <span class="feed-card-kicker">${escapeHtml(c.kicker)}</span>
-      <span class="feed-card-time">${shortAgoLabel(item.at)}</span>
+      <span class="feed-card-time">${feedTimeLabel(item.at)}</span>
       ${feedInlineAddHTML(item, index)}
     </div>
     <div class="feed-card-body">
@@ -18684,17 +18707,7 @@ function renderHomeFeed() {
     return;
   }
   const index = reactionIndex(feedReactions(), state.currentUser);
-  const now = Date.now();
-  let lastDay = null;
-  const html = [];
-  for (const item of items.slice(0, feedShown)) {
-    const day = localDayKey(item.at);
-    if (day !== lastDay) {
-      html.push(`<h3 class="feed-day">${escapeHtml(feedDayLabel(item.at, now))}</h3>`);
-      lastDay = day;
-    }
-    html.push(feedItemHTML(item, index));
-  }
+  const html = items.slice(0, feedShown).map((item) => feedItemHTML(item, index));
   list.innerHTML = html.join("");
   $("feed-sentinel").classList.toggle("hidden", feedShown >= items.length);
 }

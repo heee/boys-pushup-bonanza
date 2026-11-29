@@ -13,9 +13,10 @@ A second page on Home, revealed by swiping left from the start page.
 
 ## Content
 - Scope: the active group (same roster as the Board), including your own items. Solo users
-  (no group) see their own activity. All-time, day headers (Today / Yesterday / Tue, Nov 24),
-  rendered in pages of 30 as you scroll.
-- **Session rows** (compact, like the old Board "History" list). Bursts — same person, same
+  (no group) see their own activity. All-time, no day grouping — each row/card carries a compact
+  time on the right (now / 12m / 4h / 3d, then a date); rendered in pages of 30 as you scroll.
+- **Session rows**: one line each, count folded into the description ("Henning · 45 pushups ·
+  Ladder"), dotted dividers. Bursts — same person, same
   exercise, each set within 2h of the previous — collapse into one row ("4 sets · 120 pushups");
   tap to expand, tap a set to open its session detail.
 - **Highlight cards** (larger, gold/flame accent):
