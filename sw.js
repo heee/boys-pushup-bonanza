@@ -1,7 +1,7 @@
 // Minimal app-shell cache so the PWA opens instantly and installs cleanly.
 // Never intercepts the GitHub API. The MediaPipe runtime/models are the one
 // cross-origin exception — see TRACKER_CACHE.
-const CACHE_NAME = "bpb-shell-v599";
+const CACHE_NAME = "bpb-shell-v600";
 
 // Pinned MediaPipe runtime + models (~15 MB). The URLs are version-pinned
 // and never change, so they're served cache-first from their own cache,
@@ -34,7 +34,7 @@ const SHELL_FILES = [
   "./storage.js",
   "./territory-location.js",
   "./roadtrip.js",
-  "./roadtrip-map.js?v=2",
+  "./roadtrip-map.js?v=3",
   "./share-tone.js",
   "./share-tone-ratings.js",
   "./share-lines-app.js",
@@ -43,6 +43,7 @@ const SHELL_FILES = [
   "./vendor/d3-geo.min.js",
   "./vendor/topojson-client.min.js",
   "./vendor/countries-110m.json",
+  "./vendor/us-states.json",
   "./groups.js",
   "./feed.js?v=3",
   "./recap.js?v=2",

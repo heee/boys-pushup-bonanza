@@ -6448,6 +6448,16 @@ body:has(#screen-challenge-detail.active) #app {
 }
 .roadtrip-map-country.active { fill: var(--primary); stroke: color-mix(in srgb, var(--primary) 60%, var(--bg-elevated-2)); cursor: pointer; }
 .roadtrip-map-country.dimmed { opacity: 0.45; }
+/* US states: own layer over the countries, only while drilled into the US. */
+#roadtrip-map-states { display: none; }
+#roadtrip-map-zoom.show-states #roadtrip-map-states { display: inline; }
+.roadtrip-map-country.under-states { fill-opacity: 0 !important; stroke: none; }
+.roadtrip-map-state {
+  fill: var(--bg-elevated); stroke: var(--bg-elevated-2); stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke; stroke-linejoin: round; transition: fill-opacity 0.3s ease, opacity 0.3s ease;
+}
+.roadtrip-map-state.active { fill: var(--primary); stroke: var(--bg-elevated-2); cursor: pointer; }
+.roadtrip-map-state.dimmed { opacity: 0.45; }
 .roadtrip-map-marks { position: absolute; inset: 0; pointer-events: none; }
 .roadtrip-map-marks.is-animating > * { animation: roadtrip-mark-in 0.3s ease 0.42s both; }
 @keyframes roadtrip-mark-in { from { opacity: 0; } to { opacity: 1; } }

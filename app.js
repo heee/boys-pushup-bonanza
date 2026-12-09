@@ -185,6 +185,8 @@ import {
   roadtripConquestShareMessage,
   roadtripPeriodPhrase,
   roadtripDetailRows,
+  roadtripStateId,
+  stateSlugFromCityId,
   roadtripOverviewRows,
 } from "./roadtrip.js";
 import { buildRecapTier, checkAndQueueRecaps, CHALLENGE_ACTIVITY_TO_EXERCISE_KEY, completedPeriodRange, exportRecapImage, RECAP_TIER_META, roundRect } from "./recap.js?v=2";
@@ -192,7 +194,7 @@ import { buildGroupMonthRecap, exportGroupRecapImage, groupRecapSeenKey, HOUSTON
 import { SHARE_TONE_KEY, SHARE_TONES, addTonedLines, currentShareTone, pickToned, tagTones } from "./share-tone.js";
 import { SHARE_TONE_RATINGS } from "./share-tone-ratings.js";
 import { APP_SHARE_EXTRA_LINES } from "./share-lines-app.js";
-import { compactCount, cullLabels, fitTransform, heatLevel, ISO2_TO_NUMERIC, shouldShowWorld, unionBounds } from "./roadtrip-map.js?v=2";
+import { compactCount, cullLabels, fitTransform, heatLevel, ISO2_TO_NUMERIC, shouldShowWorld, stateSlug, unionBounds } from "./roadtrip-map.js?v=3";
 import { deriveSquatThresholds, estimateSquatRange, replaySquatCalibration, squatCalibrationValid, squatSwing, SQUAT_MIN_SWING } from "./modes/squat.js";
 import { createClapGestureDetector } from "./modes/clap-gesture.js";
 import { KETTLEBELL_WORKOUTS, kettlebellExercise, kettlebellWorkoutById } from "./modes/kettlebell-workouts.js";
@@ -6647,13 +6649,14 @@ $("chk-sound-enabled").addEventListener("change", (e) => {
 // ------------------- Roadtrip -------------------
 
 const ROADTRIP_PERIOD_LABELS = { day: "Day", week: "Week", month: "Month", quarter: "Quarter", year: "Year", all: "All-time" };
-const ROADTRIP_TIER_LABELS = { neighborhood: "Neighborhood", city: "City", country: "Country" };
+const ROADTRIP_TIER_LABELS = { neighborhood: "Neighborhood", city: "City", state: "State", country: "Country" };
 
 // Words swapped into the roadtrip share templates below so the same joke
 // reads right whether it's about a block, a whole city, or a country.
 const TIER_SHARE_FLAVOR = {
   neighborhood: { turf: "block", scope: "neighborhood", ruler: "block captain" },
   city: { turf: "city", scope: "city", ruler: "mayor" },
+  state: { turf: "state", scope: "state", ruler: "governor" },
   country: { turf: "country", scope: "nation", ruler: "head of state" },
 };
 
@@ -6784,6 +6787,45 @@ async function loadRoadtripMapGeo() {
   return roadtripMapGeoLoading;
 }
 
+// US states (vendor/us-states.json, ~50KB) load the first time the map
+// drills into the US, drawn in their own layer above the countries.
+let roadtripStatesGeo = null;
+let roadtripStatesGeoLoading = null;
+async function loadRoadtripStatesGeo(geo) {
+  if (roadtripStatesGeo) return roadtripStatesGeo;
+  roadtripStatesGeoLoading ||= (async () => {
+    const atlas = await fetch("vendor/us-states.json").then((r) => r.json());
+    const { d3, topojson } = window;
+    const path = d3.geoPath(geo.projection);
+    const bySlug = new Map();
+    for (const feature of topojson.feature(atlas, atlas.objects.states).features) {
+      // Fit to the state's major landmasses: Michigan's two peninsulas and
+      // Hawaii's main islands, but not the Aleutians (which wrap the globe).
+      const polygons = feature.geometry.type === "MultiPolygon"
+        ? feature.geometry.coordinates.map((coordinates) => ({ type: "Polygon", coordinates }))
+        : [feature.geometry];
+      const areas = polygons.map((poly) => d3.geoArea(poly));
+      const biggest = Math.max(...areas);
+      const major = polygons.filter((_, i) => areas[i] >= biggest * 0.1);
+      const mainland = polygons[areas.indexOf(biggest)];
+      bySlug.set(stateSlug(feature.properties.name), {
+        name: feature.properties.name,
+        d: path(feature),
+        bounds: unionBounds(major.map((poly) => path.bounds(poly))),
+        labelPoint: geo.projection(d3.geoCentroid(mainland)),
+      });
+    }
+    const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    layer.id = "roadtrip-map-states";
+    layer.innerHTML = [...bySlug.entries()].map(([slug, st]) => `<path class="roadtrip-map-state" data-state-slug="${slug}" d="${st.d}"></path>`).join("");
+    $("roadtrip-map-zoom").appendChild(layer);
+    roadtripStatesGeo = { bySlug };
+    return roadtripStatesGeo;
+  })();
+  roadtripStatesGeoLoading.catch(() => { roadtripStatesGeoLoading = null; });
+  return roadtripStatesGeoLoading;
+}
+
 const NUMERIC_TO_ISO2 = Object.fromEntries(Object.entries(ISO2_TO_NUMERIC).map(([a2, num]) => [num, a2]));
 let roadtripMapView = { k: 1, tx: 0, ty: 0 };
 let roadtripMapAnim = 0;
@@ -6829,13 +6871,40 @@ async function renderRoadtripMap({ animate = false } = {}) {
   const drilled = state.roadtripMapCountry;
   const totals = new Map(countries.map((c) => [ISO2_TO_NUMERIC[c.countryCode], c]));
   const max = Math.max(...countries.map((c) => c.total));
-  for (const el of $("roadtrip-map-zoom").children) {
+  // States only show once drilled into the US (and only if their atlas loads).
+  let statesGeo = null;
+  if (drilled === "US") {
+    try {
+      statesGeo = await loadRoadtripStatesGeo(geo);
+    } catch (e) {
+      statesGeo = null;
+    }
+  }
+  const drilledState = statesGeo && state.roadtripScope?.state;
+  for (const el of $("roadtrip-map-zoom").querySelectorAll(".roadtrip-map-country")) {
     const country = totals.get(el.dataset.countryId);
     const level = country ? heatLevel(country.total, max) : 0;
     el.classList.toggle("active", !!country);
     el.classList.toggle("dimmed", !!drilled && ISO2_TO_NUMERIC[drilled] !== el.dataset.countryId);
     // Zoomed into a country, its fill steps back so the city dots read.
     el.style.fillOpacity = country ? String(drilled ? Math.min(level, 0.35) : level) : "";
+    // The US outline steps aside for its (more detailed) state shapes.
+    el.classList.toggle("under-states", !!statesGeo && el.dataset.countryId === ISO2_TO_NUMERIC.US);
+  }
+  $("roadtrip-map-zoom").classList.toggle("show-states", !!statesGeo);
+  if (statesGeo) {
+    const stateTotals = new Map(buildRoadtripTerritories(sessions, { tier: "state", period: state.roadtripPeriod }).map((s) => [s.slug, s]));
+    const stateMax = Math.max(1, ...[...stateTotals.values()].map((s) => s.total));
+    for (const el of $("roadtrip-map-states").children) {
+      const row = stateTotals.get(el.dataset.stateSlug);
+      const level = row ? heatLevel(row.total, stateMax) : 0;
+      el.classList.toggle("active", !!row);
+      el.classList.toggle("dimmed", !!drilledState && el.dataset.stateSlug !== drilledState.slug);
+      // US view: heat, softened a touch so city dots stay readable. State
+      // view: the picked state stands out, other active ones fade back.
+      const selected = drilledState && el.dataset.stateSlug === drilledState.slug;
+      el.style.fillOpacity = !row ? "" : drilledState ? (selected ? "0.55" : "0.2") : String(0.2 + level * 0.6);
+    }
   }
 
   // Marks: country pills (world) or city dots + pills (drilled).
@@ -6845,7 +6914,8 @@ async function renderRoadtripMap({ animate = false } = {}) {
   let marks = [];
   if (drilled) {
     const id = ISO2_TO_NUMERIC[drilled];
-    const cities = buildRoadtripTerritories(sessions, { tier: "city", period: state.roadtripPeriod }).filter((t) => t.countryCode === drilled);
+    const cities = buildRoadtripTerritories(sessions, { tier: "city", period: state.roadtripPeriod })
+      .filter((t) => t.countryCode === drilled && (!drilledState || stateSlugFromCityId(t.id) === drilledState.slug));
     const cache = loadCityCoordsCache();
     const cityMax = Math.max(1, ...cities.map((c) => c.total));
     const points = cities.map((city) => {
@@ -6854,7 +6924,10 @@ async function renderRoadtripMap({ animate = false } = {}) {
       return xy ? { city, xy } : null;
     }).filter(Boolean);
     const cityBounds = points.length ? [[Math.min(...points.map((p) => p.xy[0])), Math.min(...points.map((p) => p.xy[1]))], [Math.max(...points.map((p) => p.xy[0])), Math.max(...points.map((p) => p.xy[1]))]] : null;
-    view = fitTransform(unionBounds([geo.byId.get(id)?.mainlandBounds, cityBounds]), MAP_W, MAP_H, { pad: 0.1, maxScale: 12 });
+    const stateShape = drilledState && statesGeo.bySlug.get(drilledState.slug);
+    view = stateShape
+      ? fitTransform(unionBounds([stateShape.bounds, cityBounds]), MAP_W, MAP_H, { pad: 0.1, maxScale: 80 })
+      : fitTransform(unionBounds([geo.byId.get(id)?.mainlandBounds, cityBounds]), MAP_W, MAP_H, { pad: 0.1, maxScale: 12 });
     marks = points.map(({ city, xy }) => ({ kind: "city", id: city.id, total: city.total, xy, r: 5 + 9 * Math.sqrt(city.total / cityMax), label: compactCount(city.total), name: city.name, color: city.holder ? avatarForUser(city.holder).bg : "" }));
     // Cities not geocoded yet resolve in the background and appear next render.
     const missing = cities.filter((c) => !cityCoordsFor(c, cache));
@@ -6909,12 +6982,16 @@ async function renderRoadtripMap({ animate = false } = {}) {
   const drilledCity = state.roadtripScope?.city;
   $("roadtrip-map-title").textContent = drilledCity
     ? drilledCity.name
-    : drilled
-      ? `${drilledCountry?.flag ? `${drilledCountry.flag} ` : ""}${drilledCountry?.name || drilled}`
-      : `${countries.length} ${countries.length === 1 ? "country" : "countries"}`;
-  $("btn-roadtrip-map-zoom").textContent = drilledCity
-    ? `‹ ${drilledCountry?.name || drilled}`
-    : "‹ All countries";
+    : drilledState
+      ? drilledState.name
+      : drilled
+        ? `${drilledCountry?.flag ? `${drilledCountry.flag} ` : ""}${drilledCountry?.name || drilled}`
+        : `${countries.length} ${countries.length === 1 ? "country" : "countries"}`;
+  $("btn-roadtrip-map-zoom").textContent = drilledCity && drilledState
+    ? `‹ ${drilledState.name}`
+    : drilledCity || drilledState
+      ? `‹ ${drilledCountry?.name || drilled}`
+      : "‹ All countries";
   // Top level has no zoom control — it always fits the active countries;
   // the pill only appears as a back link once drilled into a country.
   $("btn-roadtrip-map-zoom").classList.toggle("hidden", !drilled);
@@ -6929,11 +7006,20 @@ function applyRoadtripStartingCountry() {
   if (roadtripStartingCountryApplied) return;
   roadtripStartingCountryApplied = true;
   state.roadtripMapCountry = state.deviceLocationProfile.location?.country?.code || null;
+  state.roadtripMapState = null;
   state.roadtripMapCity = null;
 }
 
 function drillRoadtripMap(countryCode) {
   state.roadtripMapCountry = countryCode;
+  state.roadtripMapState = null;
+  state.roadtripMapCity = null;
+  renderRoadtripAnimated();
+}
+
+// US only: country → state → city. The list filters to the state's cities.
+function drillRoadtripState(slug) {
+  state.roadtripMapState = slug;
   state.roadtripMapCity = null;
   renderRoadtripAnimated();
 }
@@ -6944,11 +7030,17 @@ function drillRoadtripCity(cityId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Up one level: city → its country, country → the world.
+// Up one level: city → its state (if drilled via one) or country,
+// state → the US, country → the world.
 function leaveRoadtripMapDrill() {
   if (state.roadtripMapCity) {
     state.roadtripMapCity = null;
     renderRoadtrip();
+    return;
+  }
+  if (state.roadtripMapState) {
+    state.roadtripMapState = null;
+    renderRoadtripAnimated();
     return;
   }
   state.roadtripMapCountry = null;
@@ -6958,7 +7050,7 @@ function leaveRoadtripMapDrill() {
 // The detail screen can show the list's rows or the drilled-into country/city.
 function findRoadtripTerritory(id) {
   return state.roadtripTerritories.find((row) => row.id === id)
-    || [state.roadtripScope?.country, state.roadtripScope?.city].find((row) => row?.id === id)
+    || [state.roadtripScope?.country, state.roadtripScope?.state, state.roadtripScope?.city].find((row) => row?.id === id)
     || null;
 }
 
@@ -6966,10 +7058,11 @@ function findRoadtripTerritory(id) {
 // map/list down to it, then open its detail.
 function openRoadtripLink(id) {
   const sessions = getAllSessionsForDisplay();
-  for (const tier of ["country", "city", "neighborhood"]) {
+  for (const tier of ["country", "state", "city", "neighborhood"]) {
     const place = buildRoadtripTerritories(sessions, { tier, period: state.roadtripPeriod }).find((t) => t.id === id);
     if (!place) continue;
     state.roadtripMapCountry = tier === "country" ? null : place.countryCode;
+    state.roadtripMapState = tier === "state" ? place.slug : null;
     state.roadtripMapCity = tier === "neighborhood" ? place.cityId : null;
     renderRoadtrip();
     if (findRoadtripTerritory(id)) openRoadtripDetail(id);
@@ -6989,6 +7082,11 @@ function renderRoadtripAnimated() {
 }
 
 $("roadtrip-map-zoom").addEventListener("click", (e) => {
+  const stateEl = e.target.closest(".roadtrip-map-state.active");
+  if (stateEl) {
+    if (state.roadtripMapCountry === "US" && stateEl.dataset.stateSlug !== state.roadtripMapState) drillRoadtripState(stateEl.dataset.stateSlug);
+    return;
+  }
   const el = e.target.closest(".roadtrip-map-country.active");
   if (!el || state.roadtripMapCountry) return;
   const code = NUMERIC_TO_ISO2[el.dataset.countryId];
@@ -7018,10 +7116,17 @@ function renderRoadtrip() {
   const countries = buildRoadtripTerritories(sessions, { tier: "country", period });
   const country = state.roadtripMapCountry && countries.find((c) => c.countryCode === state.roadtripMapCountry);
   if (!country) state.roadtripMapCountry = null;
-  const cities = country ? buildRoadtripTerritories(sessions, { tier: "city", period }).filter((t) => t.countryCode === country.countryCode) : [];
+  const usState = country?.countryCode === "US" && state.roadtripMapState
+    ? buildRoadtripTerritories(sessions, { tier: "state", period }).find((s) => s.id === roadtripStateId(state.roadtripMapState))
+    : null;
+  if (!usState) state.roadtripMapState = null;
+  const cities = country
+    ? buildRoadtripTerritories(sessions, { tier: "city", period })
+      .filter((t) => t.countryCode === country.countryCode && (!usState || stateSlugFromCityId(t.id) === usState.slug))
+    : [];
   const city = state.roadtripMapCity && cities.find((c) => c.id === state.roadtripMapCity);
   if (!city) state.roadtripMapCity = null;
-  state.roadtripScope = { country: country || null, city: city || null };
+  state.roadtripScope = { country: country || null, state: usState || null, city: city || null };
   state.roadtripTier = city ? "neighborhood" : country ? "city" : "country";
   const rows = city
     ? buildRoadtripTerritories(sessions, { tier: "neighborhood", period }).filter((t) => t.cityId === city.id)
@@ -7030,7 +7135,7 @@ function renderRoadtrip() {
   renderRoadtripMap({ animate: !!state.roadtripMapAnimate });
   state.roadtripMapAnimate = false;
 
-  const scopePlace = city || country;
+  const scopePlace = city || usState || country;
   const { top, pinned } = roadtripOverviewRows(state.roadtripTerritories, state.deviceLocationProfile.location, state.roadtripTier, 10);
   // A city with no neighborhood-level reps has nothing deeper to list, so
   // its people leaderboard shows right here instead of an empty level.

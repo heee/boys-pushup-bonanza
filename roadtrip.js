@@ -17,19 +17,36 @@ function sessionTime(session) {
 // into the city id ("city:us:texas:houston"), so recover a readable name
 // from there. Missing states are slugged as "unknown".
 const LOWERCASE_WORDS = new Set(["of", "and", "the", "de", "del", "la", "da", "do", "di"]);
-export function stateNameFromCityId(cityId = "") {
+export function stateSlugFromCityId(cityId = "") {
   const parts = String(cityId).split(":");
   // city:cc:state:city, or neighborhood:cc:state:city:neighborhood.
   const expected = { city: 4, neighborhood: 5 }[parts[0]];
   if (!expected || parts.length !== expected) return "";
   const slug = parts[2];
-  if (!slug || slug === "unknown") return "";
+  return slug && slug !== "unknown" ? slug : "";
+}
+
+export function stateNameFromCityId(cityId = "") {
+  const slug = stateSlugFromCityId(cityId);
+  if (!slug) return "";
   return slug.split("-").filter(Boolean)
     .map((word, i) => (i > 0 && LOWERCASE_WORDS.has(word) ? word : word[0].toUpperCase() + word.slice(1)))
     .join(" ");
 }
 
+// US states aren't a list tier of their own — they're a map drill level
+// between the US and its cities, recovered from the city id's state slug.
+export const roadtripStateId = (slug) => `state:us:${slug}`;
+
+function stateMeta(location) {
+  if (location?.country?.code !== "US" || !location.city) return null;
+  const slug = stateSlugFromCityId(location.city.id);
+  if (!slug) return null;
+  return { id: roadtripStateId(slug), slug, name: stateNameFromCityId(location.city.id), tier: "state", countryCode: "US", flag: "", parent: "" };
+}
+
 function locationMeta(location, tier) {
+  if (tier === "state") return stateMeta(location);
   const place = location?.[tier];
   if (!place) return null;
   const countryCode = location.country?.code || "";
@@ -65,7 +82,7 @@ export function eligibleRoadtripSessions(sessions, period = "week", now = new Da
 }
 
 export function buildRoadtripTerritories(sessions, { tier = "city", period = "week", now = new Date() } = {}) {
-  if (!ROADTRIP_TIERS.includes(tier)) return [];
+  if (!ROADTRIP_TIERS.includes(tier) && tier !== "state") return [];
   const territories = new Map();
   const ordered = eligibleRoadtripSessions(sessions, period, now)
     .map((session, order) => ({ session, order, time: sessionTime(session) }))

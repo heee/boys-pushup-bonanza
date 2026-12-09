@@ -64,3 +64,10 @@ test("a label sitting on another city's dot moves off it when it can", () => {
   const stuck = cullLabels([{ id: "a", x: 100, y: 100, w: 40, h: 16, total: 9 }], 2, { obstacles: [{ id: "b", x: 100, y: 100, w: 20, h: 20 }] });
   assert.equal(stuck[0].y, 100, "no fallback left: keep the preferred spot rather than drop it");
 });
+
+test("atlas state names slug like the Worker's city ids", async () => {
+  const { stateSlug } = await import("../roadtrip-map.js");
+  assert.equal(stateSlug("New York"), "new-york");
+  assert.equal(stateSlug("District of Columbia"), "district-of-columbia");
+  assert.equal(stateSlug("Texas"), "texas");
+});

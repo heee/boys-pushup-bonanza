@@ -68,3 +68,10 @@ export function compactCount(n) {
   if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k`;
   return String(n);
 }
+
+// Atlas state name → the slug the Worker bakes into city ids
+// ("New York" → "new-york"), so map shapes line up with session data.
+export function stateSlug(name = "") {
+  return String(name).trim().normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}

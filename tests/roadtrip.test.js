@@ -98,3 +98,26 @@ test("neighborhood ids decode their state too", async () => {
   const { stateNameFromCityId } = await import("../roadtrip.js");
   assert.equal(stateNameFromCityId("neighborhood:us:texas:houston:montrose"), "Texas");
 });
+
+test("US states aggregate from the city id's state slug", () => {
+  const usCity = (name, stateSlug) => ({ provider: "geoapify", city: { id: `city:us:${stateSlug}:${name.toLowerCase()}`, name }, country: { id: "country:us", name: "United States", code: "US" } });
+  const rows = buildRoadtripTerritories([
+    session("a", "Ada", 30, 8, usCity("Houston", "texas")),
+    session("b", "Ben", 20, 9, usCity("Austin", "texas")),
+    session("c", "Ada", 5, 10, usCity("Denver", "colorado")),
+    session("d", "Ada", 50, 10, usCity("Nowhere", "unknown")),
+    session("e", "Ben", 99, 11, { provider: "geoapify", city: { id: "city:ca:ontario:toronto", name: "Toronto" }, country: { id: "country:ca", name: "Canada", code: "CA" } }),
+  ], { tier: "state", period: "day", now });
+  assert.deepEqual(rows.map((r) => [r.id, r.name, r.slug, r.total]), [
+    ["state:us:texas", "Texas", "texas", 50],
+    ["state:us:colorado", "Colorado", "colorado", 5],
+  ]);
+  assert.equal(rows[0].holder, "Ada");
+});
+
+test("state slug comes from city and neighborhood ids", async () => {
+  const { stateSlugFromCityId } = await import("../roadtrip.js");
+  assert.equal(stateSlugFromCityId("city:us:new-york:brooklyn"), "new-york");
+  assert.equal(stateSlugFromCityId("neighborhood:us:texas:houston:montrose"), "texas");
+  assert.equal(stateSlugFromCityId("city:us:unknown:somewhere"), "");
+});

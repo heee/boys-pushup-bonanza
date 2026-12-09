@@ -49,6 +49,17 @@ countries heat-shaded by reps, tap a country to drill into its cities.
 4. Verify on phone width against this spec (element by element), light +
    dark, empty period, single-country data, offline.
 
+## US states (2026-12-09)
+
+Drilling into the US swaps its outline for state shapes (`vendor/us-states.json`,
+lazy-loaded on first US drill, precached), heat-shaded by reps. Tap an active
+state → zoom to it, other states fade back, city dots + list filter to that
+state's cities, and the scope link opens a state leaderboard (tier `state`,
+share flavor "governor"). Back: city → state → US → world. A state comes from
+the city id's state slug (`city:us:texas:houston`) matched to the atlas name
+slug; cities with an unknown state don't count toward any state. States never
+show on the world view. US only.
+
 ## Out of scope
 
 Pinch/drag, neighborhood dots, per-user territory coloring, street-level maps.
