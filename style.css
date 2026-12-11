@@ -6700,7 +6700,8 @@ body:has(#screen-challenge-detail.active) #app {
 
 .feed-item { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .feed-list { margin-top: 0.3rem; }
-.feed-row { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px dotted color-mix(in srgb, var(--text-tertiary) 55%, transparent); }
+/* No divider lines: rows are separated by spacing alone. */
+.feed-row { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0; }
 .feed-row > .avatar-circle { flex: 0 0 auto; }
 .feed-row-main { flex: 1; min-width: 0; }
 .feed-row-top { display: flex; align-items: center; gap: 0.5rem; min-height: 1.7rem; }
@@ -6717,18 +6718,19 @@ body:has(#screen-challenge-detail.active) #app {
 }
 .feed-set-time { color: var(--text-tertiary); font-size: 0.72rem; }
 
+/* Highlights: a soft tint of their tone, no border or accent bar, bled
+   slightly past the column so avatars and text stay aligned with rows. */
 .feed-card {
   --tone: var(--primary);
   display: flex; align-items: flex-start; gap: 0.6rem;
-  margin: 0.4rem 0; padding: 0.45rem 0.7rem 0.55rem 0.75rem; border-radius: 12px; background: var(--bg-elevated-2);
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-  box-shadow: inset 3px 0 0 var(--tone);
+  margin: 0.3rem -0.5rem; padding: 0.55rem 0.5rem 0.6rem; border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
 }
 .feed-card > .avatar-circle { flex: 0 0 auto; margin-top: 0.15rem; }
 .feed-card-main { flex: 1; min-width: 0; }
-.feed-card.tone-gold { --tone: var(--gold); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 16%, var(--bg-elevated-2)), var(--bg-elevated-2) 70%); }
-.feed-card.tone-flame { --tone: var(--flame); background: linear-gradient(135deg, color-mix(in srgb, var(--flame) 16%, var(--bg-elevated-2)), var(--bg-elevated-2) 70%); }
-.feed-card.tone-tier { --tone: var(--metal-b); background: linear-gradient(135deg, color-mix(in srgb, var(--metal-a) 24%, var(--bg-elevated-2)), var(--bg-elevated-2) 70%); }
+.feed-card.tone-gold { --tone: var(--gold); }
+.feed-card.tone-flame { --tone: var(--flame); }
+.feed-card.tone-tier { --tone: var(--metal-b); }
 :root[data-theme="light"] .feed-card.tone-tier { --tone: var(--metal-a); }
 .feed-card-top { display: flex; align-items: center; gap: 0.35rem; min-height: 1.5rem; }
 .feed-card-icon { display: flex; align-items: center; justify-content: center; width: 0.95rem; height: 0.95rem; color: var(--tone); font-size: 0.8rem; line-height: 1; }
@@ -6744,7 +6746,7 @@ body:has(#screen-challenge-detail.active) #app {
 
 .feed-item.is-fresh { animation: feed-fresh 2.4s ease-out 1; }
 .feed-row.is-fresh { background: color-mix(in srgb, var(--primary) 10%, transparent); border-radius: 10px; padding-left: 0.4rem; padding-right: 0.4rem; }
-.feed-card.is-fresh { box-shadow: inset 3px 0 0 var(--tone), 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent); }
+.feed-card.is-fresh { box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent); }
 @keyframes feed-fresh { 0%, 30% { transform: scale(1.015); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .feed-item.is-fresh { animation: none; } }
 
