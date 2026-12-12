@@ -1,7 +1,7 @@
 // Minimal app-shell cache so the PWA opens instantly and installs cleanly.
 // Never intercepts the GitHub API. The MediaPipe runtime/models are the one
 // cross-origin exception — see TRACKER_CACHE.
-const CACHE_NAME = "bpb-shell-v601";
+const CACHE_NAME = "bpb-shell-v602";
 
 // Pinned MediaPipe runtime + models (~15 MB). The URLs are version-pinned
 // and never change, so they're served cache-first from their own cache,
@@ -16,7 +16,7 @@ const SHELL_FILES = [
   "./",
   "./index.html",
   "./style.css?v=383",
-  "./app.js?v=408",
+  "./app.js?v=409",
   "./ghost-effect.js",
   "./assets/sounds/boo-laugh.mp3",
   "./wheel-mode.js?v=4",
@@ -60,14 +60,14 @@ const SHELL_FILES = [
   "./screens/mode-stats.js?v=151",
   "./screens/mode-breakdown.js?v=8",
   "./screens/comparison.js?v=140",
-  "./screens/session-detail.js?v=16",
+  "./screens/session-detail.js?v=17",
   "./screens/challenges.js",
   "./screens/bingo.js?v=6",
   "./screens/poker-collection.js?v=4",
   "./screens/settings.js",
-  "./screens/explore-modes.js?v=156",
-  "./screens/trophies.js?v=3",
-  "./screens/mode-icons.js?v=7",
+  "./screens/explore-modes.js?v=157",
+  "./screens/trophies.js?v=4",
+  "./screens/mode-icons.js?v=8",
   "./screens/modifiers.js?v=102",
   "./screens/users.js",
   "./workout-modes.js?v=155",

@@ -135,13 +135,13 @@ import { challengeActivityId, challengeLeaderboardRows, challengeOverviewStats, 
 import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresChecked, bingoWinners, cycleFromStart as bingoCycleFromStart, cycleIndexForDate, cycleStartDateForIndex, generateBingoBoard, isBingoCycleId } from "./screens/bingo.js?v=6";
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
-import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=156";
-import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=7";
-import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=3";
+import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=157";
+import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=8";
+import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=4";
 import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=3";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
 import { orderedUserNames, renameCachedIdentity, userSelectionModel, visibleUserSessions } from "./screens/users.js";
-import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=16";
+import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=17";
 import { ladderRungRows, workoutHeroModel, workoutHudModel } from "./workout-modes.js?v=155";
 import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=18";
 import { applyTurn, chooseHorseTarget, createHorseGame, currentTurnPlayer, HORSE_TIME_LIMITS, horsePlayerRows, horseTargetLabel, isTimeUp } from "./horse.js";
@@ -369,6 +369,7 @@ const jsonStorage = createJsonStorage(localStorage);
 const LS = {
   theme: "bpb-theme",
   modePickerView: "bpb-mode-picker-view",
+  gripTrainer: "bpb-grip-trainer",
   lastUser: "bpb-last-user",
   changelogSeen: "bpb-changelog-seen",
   lastAvatar: "bpb-last-avatar",
@@ -2093,7 +2094,7 @@ $("goal-thermometers").addEventListener("click", (e) => {
     selectLeaderboardMode(type);
     showScreen("screen-dashboard");
   } else {
-    openExploreMode(GOAL_TYPE_EXPLORE_ID[type]);
+    openExploreMode(type === "grip" ? gripModeId() : GOAL_TYPE_EXPLORE_ID[type]);
   }
 });
 
@@ -3496,7 +3497,18 @@ function modeSelectableForHome(type, modeId) {
   return items.some((item) => item.mode.id === modeId && item.playable);
 }
 
+// Grip's two trainers are Home modes ("grip" = spring, "gripring"); the last
+// one picked is remembered per device so Type and goal shortcuts reopen it.
+function gripModeId() {
+  return localStorage.getItem(LS.gripTrainer) === "ring" ? "gripring" : "grip";
+}
+
+function rememberGripMode(modeId) {
+  if (modeId === "grip" || modeId === "gripring") localStorage.setItem(LS.gripTrainer, modeId === "gripring" ? "ring" : "spring");
+}
+
 function applyHomeSelection(type, modeId) {
+  rememberGripMode(modeId);
   state.homeType = type;
   state.homeMode = modeId;
   // Only pushup modes drive the Home workout itself; other types hand off
@@ -3520,7 +3532,7 @@ function selectHomeMode(type, modeId) {
   guardLeaveWorkout(() => showScreen("screen-workout"));
 }
 
-const SINGLE_MODE_TYPES = new Set(["squats", "pullups", "deadhang", "grip", "situps", "planks"]);
+const SINGLE_MODE_TYPES = new Set(["squats", "pullups", "deadhang", "situps", "planks"]);
 
 // Each Home selector segment: small caption over the current value, so
 // Type | Mode | Modifier fit side by side in one row.
@@ -3536,7 +3548,7 @@ function renderPushupModePicker() {
   const single = SINGLE_MODE_TYPES.has(type.id);
   const selected = single ? null : EXPLORE_MODES.find((mode) => mode.id === state.homeMode);
   const compactTitles = { dice: "Dice", wheel: "Wheel", chase: "Chase", poker: "Poker", zen: "Zen", holland: "Holland", cock: "Cock", chainofpain: "Chain" };
-  // Single-exercise types (Grip, Squats, Planks, ...) have no mode to pick.
+  // Single-exercise types (Squats, Planks, ...) have no mode to pick.
   const selectedTitle = single ? "None" : selected ? (compactTitles[selected.id] || selected.title) : "Classic";
   const icon = !selected || selected.id === "classic" ? "" : modeIconSvg(selected.id);
   current.innerHTML = homeSelectorHTML("Mode", selectedTitle, icon);
@@ -3568,7 +3580,7 @@ $("type-list").addEventListener("click", (e) => {
     guardLeaveWorkout(() => showScreen("screen-workout"));
     return;
   }
-  selectHomeMode(type, workoutTypeById(type).defaultMode);
+  selectHomeMode(type, type === "grip" ? gripModeId() : workoutTypeById(type).defaultMode);
 });
 
 $("home-type-btn").addEventListener("click", () => {
@@ -3950,7 +3962,8 @@ async function openExploreMode(modeId, { onChaseIneligible } = {}) {
     guardLeaveWorkout(() => showScreen("screen-deadhang-workout"));
     return;
   }
-  if (modeId === "grip") {
+  if (modeId === "grip" || modeId === "gripring") {
+    rememberGripMode(modeId);
     guardLeaveWorkout(() => showScreen("screen-grip-workout"));
     return;
   }
@@ -8690,7 +8703,7 @@ async function shareSessionDetail() {
     dateText: formatDateTime(session.timestamp),
     statLine,
   });
-  const modeId = isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? "grip" : isPullup ? "pullup" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : isKettlebell ? null : isPulse ? "pulse" : (session.mode || "classic");
+  const modeId = isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? (session.gripTrainer === "ring" ? "gripring" : "grip") : isPullup ? "pullup" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : isKettlebell ? null : isPulse ? "pulse" : (session.mode || "classic");
   const url = modeShareUrl(modeId);
   if (navigator.share) {
     try { await navigator.share(sharePayload("Boys Pushup Bonanza", message, url)); } catch (e) { /* cancelled */ }
@@ -14096,7 +14109,7 @@ function buildShareContext(adjustedCount) {
     .filter((s) => sessionTimestamp(s) >= weekStartTime)
     .reduce((sum, s) => sum + s.count, 0);
   return {
-    mode: isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? "grip" : isPullup ? "pullup" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : state.pushupMode,
+    mode: isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? gripModeId() : isPullup ? "pullup" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : state.pushupMode,
     isPlank,
     isDeadhang,
     isGrip,
@@ -14834,9 +14847,10 @@ const GRIP_COUNTDOWN_SECONDS = 3;
 const GRIP_ENCOURAGE_EVERY_SECONDS = 30;
 const GRIP_MIN_SECONDS = 3;
 const GRIP_MAX_COUNT = 2000;
-const GRIP_CLIP_BASE = "assets/grip/hand-grip";
+const GRIP_CLIP_BASES = { spring: "assets/grip/hand-grip", ring: "assets/grip/silicone-grip" };
 
 const gripState = {
+  trainer: "spring", // locked in at Start
   phase: "idle", // idle | countdown | running | review
   seconds: 0,
   clockStartedAt: 0,
@@ -14879,7 +14893,7 @@ gripClipVideo().addEventListener("pause", () => {
 function gripPlayClip() {
   const video = gripClipVideo();
   const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-  const src = `${GRIP_CLIP_BASE}-${theme}.mp4`;
+  const src = `${GRIP_CLIP_BASES[gripState.trainer]}-${theme}.mp4`;
   if (video.getAttribute("src") !== src) video.src = src;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
   video.play().catch(() => {});
@@ -14945,6 +14959,7 @@ async function startGrip() {
   state.gripSessionLocation = currentSessionLocationSnapshot();
   await acquireWakeLock();
   state.gripActive = true;
+  gripState.trainer = gripModeId() === "gripring" ? "ring" : "spring";
   gripState.phase = "countdown";
   showGripStage("active");
   $("grip-controls").classList.add("hidden");
@@ -15101,6 +15116,7 @@ async function saveGrip() {
     gripDurationSeconds: gripState.durationSec,
     gripLaps: gripState.laps,
     gripSuggested: gripState.suggested,
+    ...(gripState.trainer === "ring" ? { gripTrainer: "ring" } : {}),
     ...(state.gripSessionLocation ? { location: state.gripSessionLocation } : {}),
   };
   stopGripHard();

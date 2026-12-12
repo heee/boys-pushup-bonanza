@@ -43,6 +43,7 @@ export function sessionModeId(session) {
 }
 
 export function sessionModeLabel(session) {
+  if (session?.type === "grip" && session.gripTrainer === "ring") return "Grip · Ring";
   return MODE_META[sessionModeId(session)]?.label || "Classic";
 }
 
@@ -71,7 +72,7 @@ function plausiblePace(session) {
 export function sessionBadges(session) {
   const modeId = sessionModeId(session);
   const meta = MODE_META[modeId] || MODE_META.classic;
-  const badges = [{ id: "mode", icon: meta.icon, label: meta.label, tone: "mode" }];
+  const badges = [{ id: "mode", icon: meta.icon, label: modeId === "grip" ? sessionModeLabel(session) : meta.label, tone: "mode" }];
 
   if (modeId === "pyramid" && session.pyramidSize) {
     badges.push({ id: "pyramid-direction", icon: "↕️", label: session.pyramidDirection === "updown" ? "Up & Down" : "Ascending" });

@@ -18,7 +18,7 @@
 //                          continuous TIME-driven squat/pushup/plank circuit (see AGENTS.md), "kettlebell" for a
 //                          timer-driven preset kettlebell workout with user-confirmed reps, "grip" for a
 //                          hand-gripper set (count = user-confirmed squeezes; gripDurationSeconds/gripLaps/
-//                          gripSuggested stored as one grip_json column, see docs/grip-mode-plan.md);
+//                          gripSuggested/gripTrainer ("ring", absent = spring) stored as one grip_json column, see docs/grip-mode-plan.md);
 //                          mode "chase" also carries chasePeriod/chaseRival/chasePointsNeeded/chaseOvertaken/
 //                          chaseRemaining/chaseFinalLead, stored as one chase_json column (0012_chase.sql);
 //                          count is reps for pushups, pull-ups, squats, and situps, seconds held for planks and dead hangs,
@@ -954,6 +954,7 @@ export function sanitizeGrip(body) {
   return {
     gripDurationSeconds: duration,
     gripLaps: laps,
+    ...(body.gripTrainer === "ring" ? { gripTrainer: "ring" } : {}),
     ...(Number.isFinite(suggested) && suggested >= 0 && suggested <= 100000 ? { gripSuggested: suggested } : {}),
   };
 }
@@ -1403,6 +1404,7 @@ export function sessionFromRow(row) {
       session.gripDurationSeconds = grip.d;
       session.gripLaps = grip.l || [];
       if (grip.e != null) session.gripSuggested = grip.e;
+      if (grip.t) session.gripTrainer = grip.t;
     }
   }
   return session;
@@ -1477,7 +1479,7 @@ export async function insertSession(db, session) {
   if (session.type === "grip") {
     try {
       await db.prepare("UPDATE sessions SET grip_json = ? WHERE id = ?")
-        .bind(JSON.stringify({ d: session.gripDurationSeconds, l: session.gripLaps, e: session.gripSuggested ?? null }), session.id)
+        .bind(JSON.stringify({ d: session.gripDurationSeconds, l: session.gripLaps, e: session.gripSuggested ?? null, t: session.gripTrainer }), session.id)
         .run();
     } catch { /* column not migrated yet */ }
   }

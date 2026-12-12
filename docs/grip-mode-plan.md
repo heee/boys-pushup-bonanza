@@ -27,6 +27,12 @@
   there's no live count to race.
 - **Shipped 2026-11-08.** The clip is a right hand, so it's mirrored during left-hand laps.
 
+## Ring mode (2026-12-12)
+
+Second trainer (silicone ring), picked as the Home Mode (`grip` = Spring, `gripring` = Ring)
+with its own clip `assets/grip/silicone-grip-*.mp4`. Sessions stay `type: "grip"` with
+`gripTrainer: "ring"` (`t` in `grip_json`). Totals, record, pace and goals are shared.
+
 ## Data & Worker
 
 Sessions POST `type: "grip"`, `count` = squeezes, plus `gripDurationSeconds`,

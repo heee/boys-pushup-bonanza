@@ -55,6 +55,8 @@ test("worker validates grip fields and round-trips grip_json", async () => {
   const session = validateSession({ id: "grip-1", user: "Ann", timestamp: "2026-11-08T12:00:00.000Z", count: 33, type: "grip", gripDurationSeconds: 50, gripLaps: [25, 25], gripSuggested: 30 });
   assert.equal(session.type, "grip");
   assert.deepEqual(session.gripLaps, [25, 25]);
+  assert.equal(session.gripTrainer, undefined);
+  assert.equal(validateSession({ ...session, type: "grip", gripTrainer: "ring" }).gripTrainer, "ring");
 
   const sqlite = new DatabaseSync(":memory:");
   try {
