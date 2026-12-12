@@ -3,6 +3,7 @@
 // not every fix or version bump. Add a new entry at the top when shipping one.
 
 export const CHANGELOG = [
+  { date: "2026-12-12", text: "Added Gun Show kettlebell workout" },
   { date: "2026-12-12", text: "Grip has a second trainer: pick Spring or Ring as the Mode on Home" },
   { date: "2026-12-09", text: "Roadtrip map: tap into the US to see states shaded by reps — tap a state to zoom in on its cities" },
   { date: "2026-11-27", text: "Added the Activity feed: swipe left on Home to see your group's sessions, PRs, milestones, trophies and game results — and react with emoji" },

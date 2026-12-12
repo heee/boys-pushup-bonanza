@@ -75,6 +75,13 @@ test("Iron Grip is a two-round, seven-move circuit with a left and right hold", 
   assert.deepEqual(sets.slice(0, 6).map((s) => s.restAfterSec), Array(6).fill(15));
 });
 
+test("Gun Show is a four-round, seven-move circuit with 50 reps a round", () => {
+  const sets = kettlebellExpandSets(kettlebellWorkoutById("gun-show"));
+  assert.equal(sets.length, 28);
+  assert.equal(sets.reduce((sum, s) => sum + s.targetReps, 0), 200);
+  assert.equal(sets[6].restAfterSec, 60, "round break");
+});
+
 test("countdown = target × pace with buffer; max/hold use the window", () => {
   assert.equal(kettlebellSetDurationSec({ kind: "reps", targetReps: 16 }, 2.5), 44);
   assert.equal(kettlebellSetDurationSec({ kind: "reps", targetReps: 2 }, 1), 10, "floor");

@@ -3,7 +3,7 @@
 // non-decreasing value; a tier unlocks at the first point that reaches its
 // threshold, which also gives us the unlock date for free.
 import { expandHollandProjections } from "../stats.js?v=2";
-import { usageByMode } from "./explore-modes.js?v=157";
+import { usageByMode } from "./explore-modes.js?v=158";
 
 export const TROPHY_TIERS = Object.freeze([
   { id: "bronze", label: "Bronze" },

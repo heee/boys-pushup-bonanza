@@ -121,6 +121,30 @@ export const KETTLEBELL_EXERCISES = {
   "bear-pull-through": { name: "Bear Plank Pull-Through", spoken: "Bear plank pull throughs", paceSec: 2.5 },
   "hk-windmill": { name: "Half-Kneeling Windmill", spoken: "Half kneeling windmills", paceSec: 4.0 },
   "around-world-stops": { name: "Around the World Stops", spoken: "Around the world stops", paceSec: 2.5 },
+  "horn-curl": {
+    name: "Horn Curl", spoken: "Horn curls", paceSec: 2.5,
+    clip: { base: "assets/kettlebell/horn-curl", loopSec: 3.2, repsPerLoop: 1, aspect: "3 / 4", zoom: 1.4, origin: "50% 76%" },
+  },
+  "upright-row": {
+    name: "Upright Row", spoken: "Upright rows", paceSec: 2.5,
+    clip: { base: "assets/kettlebell/upright-row", loopSec: 3, repsPerLoop: 1, aspect: "3 / 4", zoom: 1.4, origin: "50% 76%" },
+  },
+  "reverse-curl": {
+    name: "Reverse Curl", spoken: "Reverse curls", paceSec: 2.5,
+    clip: { base: "assets/kettlebell/reverse-curl", loopSec: 3.85, repsPerLoop: 1, aspect: "3 / 4", zoom: 1.4, origin: "50% 76%" },
+  },
+  "standing-pullover": {
+    name: "Standing Pullover", spoken: "Standing pullovers", paceSec: 3.5,
+    clip: { base: "assets/kettlebell/standing-pullover", loopSec: 3.9, repsPerLoop: 1, aspect: "3 / 4", zoom: 1.25, origin: "50% 65%" },
+  },
+  "ballistic-row": {
+    name: "Ballistic Row", spoken: "Ballistic rows", paceSec: 1.5,
+    clip: { base: "assets/kettlebell/ballistic-row", loopSec: 4.6, repsPerLoop: 2, aspect: "3 / 4", zoom: 1.3, origin: "50% 62%" },
+  },
+  "crush-press": {
+    name: "Crush Press", spoken: "Crush press", paceSec: 3.0,
+    clip: { base: "assets/kettlebell/crush-press", loopSec: 3.4, repsPerLoop: 1, aspect: "3 / 4", zoom: 1.22, origin: "50% 67%" },
+  },
 };
 
 export const KETTLEBELL_WORKOUTS = [
@@ -214,6 +238,26 @@ export const KETTLEBELL_WORKOUTS = [
       { exerciseId: "bear-pull-through", reps: 20, perSide: true },
       { exerciseId: "hk-windmill", reps: 12, perSide: true },
       { exerciseId: "around-world-stops", reps: 16, perSide: true },
+    ],
+  },
+  {
+    // Arms day. Ballistic Row alternates hands, so its 10 is a plain total.
+    id: "gun-show",
+    name: "Gun Show",
+    icon: "💪",
+    tagline: "Dad-arm circuit, four rounds, one bell",
+    format: "circuit",
+    rounds: 4,
+    restSec: 15,
+    roundRestSec: 60,
+    exercises: [
+      { exerciseId: "horn-curl", reps: 5 },
+      { exerciseId: "upright-row", reps: 5 },
+      { exerciseId: "reverse-curl", reps: 5 },
+      { exerciseId: "standing-pullover", reps: 5 },
+      { exerciseId: "ballistic-row", reps: 10 },
+      { exerciseId: "kb-pushup", reps: 10 },
+      { exerciseId: "crush-press", reps: 10 },
     ],
   },
 ];
