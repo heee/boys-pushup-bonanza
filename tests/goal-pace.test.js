@@ -17,6 +17,7 @@ test("weekly pace runs Monday to Monday; monthly by day of month; streak has non
   assert.equal(goalPeriodFraction("weekly", new Date(2026, 10, 19)), 3 / 7);
   assert.equal(goalPaceStatus({ period: "weekly", target: 300, current: 8 }, new Date(2026, 10, 19)), "behind");
   assert.equal(goalPaceStatus({ period: "weekly", target: 600, current: 398 }, new Date(2026, 10, 19)), "on-track");
-  assert.equal(goalPeriodFraction("monthly", new Date(2026, 10, 16)), 0.5);
+  // September: halfway on the 16th with no clock change to skew it.
+  assert.equal(goalPeriodFraction("monthly", new Date(2026, 8, 16)), 0.5);
   assert.equal(goalPaceStatus({ period: "streak", target: 10, current: 3 }), null);
 });

@@ -46,7 +46,7 @@ test("every share line renders without undefined fields", () => {
 });
 
 test("app.js pools: ratings match their length and every tone has 5+ lines", () => {
-  const src = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  const src = readFileSync(new URL("../app.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
   for (const [name, extras] of Object.entries(APP_SHARE_EXTRA_LINES)) {
     const start = src.indexOf(`const ${name} = [\n`);
     assert.ok(start >= 0, `${name} not found in app.js`);
