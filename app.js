@@ -232,7 +232,7 @@ import {
   stretchTimeline,
   stretchTotals,
 } from "./modes/stretch-routines.js";
-import { stretchFigureSvg } from "./modes/stretch-figures.js";
+import { stretchDemoAspect, stretchFigureSvg } from "./modes/stretch-figures.js";
 import { deriveSitupThresholds, estimateSitupRange, situpCalibrationValid, situpFrameRatio, situpSwing, SITUP_MIN_SWING } from "./modes/situp.js";
 import {
   PULSE_BAND_WIDTHS,
@@ -18341,6 +18341,8 @@ function stShowDemo(step) {
   const key = `${step.stretchId}:${mirror}`;
   const clipPanel = $("stretch-demo-clip");
   const figure = $("stretch-demo-figure");
+  const aspect = stretchDemoAspect(step.stretchId);
+  $("stretch-demo").classList.toggle("is-portrait", aspect < 1);
   if (stretch.clip) {
     const video = clipPanel.querySelector("video");
     const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -18358,7 +18360,7 @@ function stShowDemo(step) {
   if (stState.shownFigure === key) return;
   stState.shownFigure = key;
   const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  figure.innerHTML = stretchFigureSvg(step.stretchId, { still, title: stretch.name });
+  figure.innerHTML = stretchFigureSvg(step.stretchId, { still, title: stretch.name, aspect: aspect < 1 ? 3 / 4 : 4 / 3, margin: 1.22 });
   figure.classList.toggle("st-mirror", mirror);
   if (stState.paused) figure.querySelector("svg")?.pauseAnimations?.();
 }
@@ -18403,8 +18405,6 @@ function stRender() {
   const now = stState.paused ? stState.pausedAt : Date.now();
   const remaining = Math.max(0, (stState.stepEndsAt - now) / 1000);
   $("stretch-play-timer").textContent = stretchFormatClock(remaining);
-  const progress = Math.min(1, Math.max(0, 1 - remaining / step.sec));
-  $("stretch-ring-fill").style.strokeDashoffset = String(100 - progress * 100);
 }
 
 function stCreditHold(now) {

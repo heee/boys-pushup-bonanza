@@ -6307,18 +6307,28 @@ body:has(#screen-challenge-detail.active) #app {
 .st-stage { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.45rem; padding: 0.6rem 0 calc(6rem + env(safe-area-inset-bottom)); }
 .st-stage .kb-exercise-name { font-size: 1.55rem; }
 .st-stage .kb-target { min-height: 1.3em; }
-.st-demo { position: relative; width: min(68vw, 17rem); aspect-ratio: 1 / 1; margin: 0.35rem 0 0.1rem; }
-.st-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.st-ring circle { fill: none; stroke-width: 3; }
-.st-ring-track { stroke: var(--bg-elevated-2); }
-.st-ring-fill { stroke: var(--primary); stroke-linecap: round; stroke-dasharray: 100 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.25s linear; }
-.st-stage.is-ready .st-ring-fill, .st-stage.is-switch .st-ring-fill { stroke: var(--text-tertiary); }
-.st-demo-figure, .st-demo-clip { position: absolute; inset: 9%; border-radius: 50%; background: var(--bg-elevated); overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.st-demo-figure .stretch-figure-svg { width: 86%; height: 86%; }
+/* Demo: a frameless panel on the page background (Kettlebell-style), portrait
+   for standing stretches and landscape for floor ones — the drawn figure now,
+   the clip later, in the same box. Edges feathered like .kb-clip. */
+.st-demo {
+  position: relative;
+  height: min(var(--st-demo-h, 34vh), 300px);
+  aspect-ratio: var(--st-demo-aspect, 4 / 3);
+  max-width: 100%;
+  margin: 0.3rem 0 0;
+  flex-shrink: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+.st-demo.is-portrait { --st-demo-aspect: 3 / 4; --st-demo-h: 36vh; }
+.st-demo-figure, .st-demo-clip { position: absolute; inset: 0; background: var(--bg); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.st-demo-figure .stretch-figure-svg { width: 100%; height: 100%; }
 .st-demo-clip.hidden, .st-demo-figure.hidden { display: none; }
-.st-demo-clip video { width: 100%; height: 100%; object-fit: cover; }
-.st-stage.is-ready .st-demo-figure, .st-stage.is-switch .st-demo-figure { opacity: 0.55; }
-.st-timer { font-size: min(18vw, 4.6rem); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--primary); font-variant-numeric: tabular-nums; }
+.st-demo-clip video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.st-stage.is-ready .st-demo, .st-stage.is-switch .st-demo { opacity: 0.55; }
+.st-timer { font-size: min(20vw, 5.5rem); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--primary); font-variant-numeric: tabular-nums; }
 .st-stage.is-ready .st-timer, .st-stage.is-switch .st-timer { color: var(--text-dim); }
 .st-cue { margin: 0; font-size: 0.9rem; color: var(--text-dim); max-width: 21rem; min-height: 2.6em; }
 .st-stage.is-paused .st-timer { opacity: 0.45; }
@@ -6333,7 +6343,6 @@ body:has(#screen-challenge-detail.active) #app {
 .st-stage.is-paused .st-ctrl-main .st-icon-pause { display: none; }
 .st-next { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--text-tertiary); min-height: 1.2em; }
 #screen-stretch-workout .kb-stage { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
-@media (prefers-reduced-motion: reduce) { .st-ring-fill { transition: none; } }
 
 /* Home Start button: "Let's go" + stroke flame glyph. */
 .btn-start-icon { width: 1.25em; height: 1.25em; margin-left: 0.4em; vertical-align: -0.25em; }

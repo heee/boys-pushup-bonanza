@@ -243,7 +243,7 @@ function shadow(def) {
 // Crop the stage to the pose (all keyframes), kept at the stage's 6:5 shape
 // with a minimum size, so each figure fills its frame without small poses
 // being blown up.
-function viewBox(def) {
+function poseBounds(def) {
   const xs = [];
   const ys = [];
   for (const f of def.frames) {
@@ -260,9 +260,25 @@ function viewBox(def) {
   const x1 = Math.max(...xs);
   const y0 = Math.min(...ys);
   const y1 = Math.max(...ys);
-  let w = Math.max(x1 - x0, 66);
+  return { x0, x1, y0, y1 };
+}
+
+// Standing poses are taller than wide → portrait demo panel (3:4), floor
+// poses landscape (4:3) — the same framing the clip brief asks for.
+export function stretchDemoAspect(id) {
+  const def = POSES[id];
+  if (!def) return 4 / 3;
+  const { x0, x1, y0, y1 } = poseBounds(def);
+  return y1 - y0 > (x1 - x0) * 1.1 ? 3 / 4 : 4 / 3;
+}
+
+function viewBox(def, ratio, margin) {
+  const { x0, x1, y0, y1 } = poseBounds(def);
+  let w = Math.max(x1 - x0, 55);
   let h = Math.max(y1 - y0, 55);
-  if (w / h > 1.2) h = w / 1.2; else w = h * 1.2;
+  if (w / h > ratio) h = w / ratio; else w = h * ratio;
+  w *= margin;
+  h *= margin;
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
   return `${r2(cx - w / 2)} ${r2(cy - h / 2)} ${r2(w)} ${r2(h)}`;
@@ -270,7 +286,9 @@ function viewBox(def) {
 
 // Inline SVG for a stretch (empty string for an unknown id). `still` renders
 // the first keyframe without animation (thumbnails, reduced motion).
-export function stretchFigureSvg(id, { still = false, title = "" } = {}) {
+// `aspect` (width ÷ height) is the shape of the box it fills.
+// `margin` (≥ 1) adds room around the pose, e.g. for a panel with soft edges.
+export function stretchFigureSvg(id, { still = false, title = "", aspect = 1.2, margin = 1 } = {}) {
   const def = POSES[id];
   if (!def) return "";
   const frames = still ? [def.frames[0]] : def.frames;
@@ -292,5 +310,5 @@ export function stretchFigureSvg(id, { still = false, title = "" } = {}) {
   const head = part("hair", "sf-hair") + part("face", "sf-skin");
   const post = def.post ? `<rect class="sf-post" x="${def.post - 4}" y="2" width="5" height="93" rx="1.5"/>` : "";
   const label = title ? `<title>${title.replace(/[<&]/g, "")}</title>` : "";
-  return `<svg class="stretch-figure-svg" viewBox="${viewBox(def)}" role="img" aria-label="${(title || id).replace(/["<&]/g, "")}">${label}${shadow(def)}${post}<g class="sf-body">${body}${head}</g></svg>`;
+  return `<svg class="stretch-figure-svg" viewBox="${viewBox(def, aspect, margin)}" role="img" aria-label="${(title || id).replace(/["<&]/g, "")}">${label}${shadow(def)}${post}<g class="sf-body">${body}${head}</g></svg>`;
 }

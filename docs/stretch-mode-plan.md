@@ -92,7 +92,9 @@ Two-sided clips show **one side only**; the player mirrors the clip
   hold), totals, user time overrides and swaps (persisted locally per routine).
 - **Picker:** routine list with minutes; detail with per-stretch −/+ (15 s
   steps) and swap from the library; Start.
-- **Player:** progress ring around the demo, "n of N", stretch name, countdown,
+- **Player:** Kettlebell-style frameless demo panel (portrait for standing
+  stretches, landscape for floor ones — same box for drawing or clip; the
+  original progress ring was dropped 2026-12-20), "n of N", stretch name, countdown,
   prev / pause / next; 5 s get-ready; side switch at halfway; voice cues from
   `voice-lines.js` (regenerate `assets/voice/`), chime at hold end; wake lock
   before the first hold (see the CLAUDE.md note on `startX()` ordering).
