@@ -3,9 +3,8 @@
 //
 // Each stretch is a set of keyframe poses on a 120×100 stage (floor at
 // y = 92). Side views face right. A pose names joints; the renderer draws a
-// rounded-stroke figure and animates between keyframes with SMIL, so the
-// "breathing" loop needs no JS timers. Colours come from CSS (the classes
-// below), so the figure follows the theme.
+// filled body and animates between keyframes with SMIL, so the "breathing"
+// loop needs no JS timers. Colours come from CSS (.sf-* classes).
 //
 // Joints: head, neck (also the shoulder unless sN/sF given), mid (spine
 // curve control), hip (also the hip joint unless hN/hF given), elbows eN/eF,
@@ -18,6 +17,7 @@ const STANDING_LEGS = { kN: [55, 73], fN: [55, 92], kF: [65, 73], fF: [65, 92], 
 
 const POSES = {
   "neck-side-tilt": {
+    toes: { N: [-2.6, 0.6], F: [2.6, 0.6] },
     view: "front",
     frames: [
       P([53, 17.5], [59, 25], [60, 40], [60, 54], { sN: [50, 27], eN: [47, 41], wN: [46, 55], sF: [70, 27.5], eF: [72, 41], wF: [73, 55], ...STANDING_LEGS }),
@@ -25,6 +25,7 @@ const POSES = {
     ],
   },
   "standing-side-reach": {
+    toes: { N: [-2.6, 0.6], F: [2.6, 0.6] },
     view: "front",
     frames: [
       P([69, 18], [66, 27], [62, 40], [60, 54], { sN: [58, 25], eN: [63, 11], wN: [78, 7], sF: [73, 30], eF: [80, 41], wF: [67, 51], ...STANDING_LEGS }),
@@ -32,6 +33,7 @@ const POSES = {
     ],
   },
   "doorway-chest": {
+    toes: { N: [-2.6, 0.6], F: [2.6, 0.6] },
     view: "front",
     post: 35,
     frames: [
@@ -40,6 +42,7 @@ const POSES = {
     ],
   },
   "cat-cow": {
+    toes: { N: [-3.5, 0], F: [-3.5, 0] },
     view: "side",
     dur: 7,
     frames: [
@@ -52,6 +55,7 @@ const POSES = {
     ],
   },
   "thread-the-needle": {
+    toes: { N: [-3.5, 0], F: [-3.5, 0] },
     view: "side",
     frames: [
       P([83, 85], [73, 83], [58, 68], [42, 58], { eN: [64, 89], wN: [50, 90], eF: [82, 70], wF: [86, 92], kN: [42, 92], fN: [20, 92], kF: [39, 92], fF: [17, 92] }),
@@ -59,6 +63,7 @@ const POSES = {
     ],
   },
   "low-lunge-reach": {
+    toes: { N: [-3.5, 0], F: [5, 0] },
     view: "side",
     frames: [
       P([54, 21], [53, 31], [52.5, 46], [52, 61], { eN: [54, 17], wN: [55, 3], eF: [56, 17], wF: [58, 4], kN: [38, 90], fN: [18, 91], kF: [73, 70], fF: [74, 92] }),
@@ -66,6 +71,7 @@ const POSES = {
     ],
   },
   "half-kneeling-hamstring": {
+    toes: { N: [0.5, -5], F: [-3.5, 0] },
     view: "side",
     frames: [
       P([78, 39], [70, 44], [57, 52], [44, 61], { eN: [72, 65], wN: [74, 88], eF: [75, 65], wF: [77, 88], kF: [44, 90], fF: [24, 91], kN: [65, 76], fN: [86, 90] }),
@@ -73,6 +79,7 @@ const POSES = {
     ],
   },
   "downward-dog": {
+    toes: { N: [5, 1.2], F: [5, 1.2] },
     view: "side",
     frames: [
       P([78, 71], [73, 63], [64, 52], [55, 39], { eN: [80, 77], wN: [87, 92], eF: [83, 77], wF: [90, 92], kN: [43, 65], fN: [32, 90], kF: [41, 65], fF: [30, 90] }),
@@ -80,6 +87,7 @@ const POSES = {
     ],
   },
   pigeon: {
+    toes: { N: [-3.5, 0.3], F: [-3.5, 0] },
     view: "side",
     frames: [
       P([53, 36], [52, 46], [50, 61], [48, 75], { eN: [58, 66], wN: [63, 90], eF: [61, 66], wF: [66, 90], kN: [30, 86], fN: [10, 91], kF: [67, 88], fF: [50, 91] }),
@@ -87,6 +95,7 @@ const POSES = {
     ],
   },
   "lying-hamstring": {
+    toes: { N: [-4.5, 0], F: [0, -4.5] },
     view: "side",
     frames: [
       P([16, 84], [26, 86], [40, 87], [55, 86], { eN: [40, 73], wN: [57, 67], eF: [42, 74], wF: [59, 68], kN: [59, 66], fN: [62, 46], kF: [75, 87], fF: [95, 87] }),
@@ -94,6 +103,7 @@ const POSES = {
     ],
   },
   "lying-quad": {
+    toes: { N: [-1, -4], F: [4, 0] },
     view: "side",
     frames: [
       P([18, 80], [28, 83], [44, 85], [58, 84], { eN: [44, 75], wN: [61, 73], eF: [16, 89], wF: [4, 90], kN: [77, 85], fN: [63, 73], kF: [78, 87], fF: [98, 88] }),
@@ -101,6 +111,7 @@ const POSES = {
     ],
   },
   "childs-pose": {
+    toes: { N: [-4, 0], F: [-4, 0] },
     view: "side",
     frames: [
       P([83, 85], [74, 83], [56, 71], [38, 79], { eN: [90, 90], wN: [106, 91], eF: [92, 90], wF: [108, 91], kN: [62, 90], fN: [34, 91], kF: [60, 90], fF: [32, 91] }),
@@ -108,6 +119,7 @@ const POSES = {
     ],
   },
   cobra: {
+    toes: { N: [-4, 0], F: [-4, 0] },
     view: "side",
     frames: [
       P([86, 52], [80, 62], [70, 84], [54, 88], { eN: [77, 77], wN: [80, 91], eF: [80, 77], wF: [83, 91], kN: [34, 90], fN: [13, 91], kF: [34, 90], fF: [13, 91] }),
@@ -115,6 +127,7 @@ const POSES = {
     ],
   },
   "lying-figure-four": {
+    toes: { N: [2, -4], F: [2, -4] },
     view: "side",
     frames: [
       P([16, 84], [26, 86], [40, 87], [54, 86], { eN: [42, 75], wN: [58, 72], eF: [44, 76], wF: [60, 73], kN: [61, 64], fN: [79, 66], kF: [72, 77], fF: [61, 63] }),
@@ -122,6 +135,7 @@ const POSES = {
     ],
   },
   "lying-spinal-twist": {
+    toes: { N: [0, 2.5], F: [1.5, 2] },
     view: "top",
     frames: [
       P([61, 14], [60, 24], [60, 40], [60, 56], { sN: [49, 26], eN: [36, 26], wN: [23, 26], sF: [71, 26], eF: [84, 26], wF: [97, 26], hN: [55, 56], kN: [55, 74], fN: [55, 92], hF: [65, 56], kF: [45, 66], fF: [58, 79] }),
@@ -129,40 +143,129 @@ const POSES = {
     ],
   },
   butterfly: {
+    toes: { N: [3, -1], F: [-3, -1] },
     view: "front",
     frames: [
-      P([60, 37], [60, 47], [60, 62], [60, 77], { sN: [51, 49], eN: [49, 67], wN: [57, 85], sF: [69, 49], eF: [71, 67], wF: [63, 85], hN: [54, 79], kN: [37, 75], fN: [57, 88], hF: [66, 79], kF: [83, 75], fF: [63, 88] }),
-      P([60, 37.5], [60, 47.5], [60, 62], [60, 77], { sN: [51, 49.5], eN: [49, 67.5], wN: [57, 85], sF: [69, 49.5], eF: [71, 67.5], wF: [63, 85], hN: [54, 79], kN: [36, 78], fN: [57, 88], hF: [66, 79], kF: [84, 78], fF: [63, 88] }),
+      P([60, 41], [60, 51], [60, 66], [60, 81], { sN: [51, 53], eN: [49, 71], wN: [57, 89], sF: [69, 53], eF: [71, 71], wF: [63, 89], hN: [54, 83], kN: [37, 79], fN: [57, 92], hF: [66, 83], kF: [83, 79], fF: [63, 92] }),
+      P([60, 41.5], [60, 51.5], [60, 66], [60, 81], { sN: [51, 53.5], eN: [49, 71.5], wN: [57, 89], sF: [69, 53.5], eF: [71, 71.5], wF: [63, 89], hN: [54, 83], kN: [36, 82], fN: [57, 92], hF: [66, 83], kF: [84, 82], fF: [63, 92] }),
     ],
   },
 };
 
 export const STRETCH_FIGURE_IDS = Object.keys(POSES);
 
-const pt = ([x, y]) => `${x} ${y}`;
 
-function paths(pose) {
+// ---- renderer --------------------------------------------------------------
+// Filled, clay-toy style body: tapered capsules for torso and limbs (skin,
+// orange top, darker shorts), hands, feet, hair and a soft contact shadow.
+// Far-side limbs use a darker shade. Every part is one <path> whose `d` has
+// the same command structure in every keyframe, so SMIL can morph it.
+
+const r2 = (n) => Math.round(n * 100) / 100;
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+// Tapered capsule from a (radius ra) to b (radius rb).
+function capsule(a, b, ra, rb) {
+  let dx = b[0] - a[0];
+  let dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 0.001;
+  dx /= len; dy /= len;
+  const nx = -dy;
+  const ny = dx;
+  const p = (c, r, s) => `${r2(c[0] + nx * r * s)} ${r2(c[1] + ny * r * s)}`;
+  return `M${p(a, ra, 1)} L${p(b, rb, 1)} A${r2(rb)} ${r2(rb)} 0 0 0 ${p(b, rb, -1)} L${p(a, ra, -1)} A${r2(ra)} ${r2(ra)} 0 0 0 ${p(a, ra, 1)}Z`;
+}
+
+function circle(c, r) {
+  return `M${r2(c[0] - r)} ${r2(c[1])} A${r} ${r} 0 1 0 ${r2(c[0] + r)} ${r2(c[1])} A${r} ${r} 0 1 0 ${r2(c[0] - r)} ${r2(c[1])}Z`;
+}
+
+const add = (a, d) => [a[0] + d[0], a[1] + d[1]];
+
+function parts(pose, def) {
+  const front = def.view !== "side";
   const sN = pose.sN || pose.neck;
   const sF = pose.sF || pose.neck;
   const hN = pose.hN || pose.hip;
   const hF = pose.hF || pose.hip;
+  const waist = lerp(lerp(pose.neck, pose.mid, 0.5), lerp(pose.mid, pose.hip, 0.5), 0.5);
+  const toes = def.toes || { N: [3, 0], F: [3, 0] };
+  const leg = (h, k, f, toe) => ({
+    thigh: capsule(h, k, 4.7, 3.7),
+    shin: capsule(k, f, 3.6, 2.5),
+    foot: capsule(f, add(f, toe), 2.4, 1.9),
+    shorts: capsule(h, lerp(h, k, 0.42), 5.9, 4.9),
+  });
+  const arm = (sh, e, w) => ({
+    upper: capsule(sh, e, 3.3, 2.8),
+    fore: capsule(e, w, 2.7, 2.1),
+    hand: circle(w, 2.5),
+  });
+  const hairShift = front ? [0, -1.5] : [-1.4, -1.3];
+  const faceShift = front ? [0, 0.7] : [0.7, 0.6];
   return {
-    armF: `M${pt(sF)} L${pt(pose.eF)} L${pt(pose.wF)}`,
-    legF: `M${pt(hF)} L${pt(pose.kF)} L${pt(pose.fF)}`,
-    torso: `M${pt(pose.neck)} Q${pt(pose.mid)} ${pt(pose.hip)}`,
-    girdle: `M${pt(sF)} L${pt(sN)} M${pt(hF)} L${pt(hN)}`,
-    legN: `M${pt(hN)} L${pt(pose.kN)} L${pt(pose.fN)}`,
-    armN: `M${pt(sN)} L${pt(pose.eN)} L${pt(pose.wN)}`,
+    legF: leg(hF, pose.kF, pose.fF, toes.F),
+    legN: leg(hN, pose.kN, pose.fN, toes.N),
+    armF: arm(sF, pose.eF, pose.wF),
+    armN: arm(sN, pose.eN, pose.wN),
+    neckPart: capsule(pose.neck, lerp(pose.neck, pose.head, 0.7), 2.5, 2.3),
+    // Front/top views see the torso's full width.
+    chest: front ? capsule(pose.neck, waist, 8.4, 7) : capsule(pose.neck, waist, 6.4, 5.6),
+    belly: front ? capsule(waist, pose.hip, 7, 7.4) : capsule(waist, pose.hip, 5.6, 6),
+    shoulders: capsule(sF, sN, 4.2, 4.2),
+    pelvis: capsule(hF, hN, 6.1, 6.1),
+    hair: circle(add(pose.head, hairShift), 6.6),
+    face: circle(add(pose.head, faceShift), 6.4),
   };
 }
 
-function animate(attr, values, dur, n) {
+function animate(values, dur, n) {
   if (values.every((v) => v === values[0])) return "";
   // Breathing poses go A → B → A; multi-frame poses (cat-cow) already loop.
   const loop = n === 2 ? [...values, values[0]] : values;
   const keyTimes = loop.map((_, i) => (i / (loop.length - 1)).toFixed(3)).join(";");
   const splines = loop.slice(1).map(() => "0.45 0 0.55 1").join(";");
-  return `<animate attributeName="${attr}" values="${loop.join(";")}" keyTimes="${keyTimes}" calcMode="spline" keySplines="${splines}" dur="${dur}s" repeatCount="indefinite"/>`;
+  return `<animate attributeName="d" values="${loop.join(";")}" keyTimes="${keyTimes}" calcMode="spline" keySplines="${splines}" dur="${dur}s" repeatCount="indefinite"/>`;
+}
+
+// Soft contact shadow under whatever touches the floor in the first frame.
+function shadow(def) {
+  if (def.view === "top") return "";
+  const f = def.frames[0];
+  const pts = [f.head, f.neck, f.hip, f.wN, f.wF, f.kN, f.kF, f.fN, f.fF, f.eN, f.eF].filter((p) => p[1] >= 82);
+  if (!pts.length) return "";
+  const xs = pts.map((p) => p[0]);
+  const lo = Math.min(...xs) - 4;
+  const hi = Math.max(...xs) + 4;
+  return `<ellipse class="sf-shadow" cx="${r2((lo + hi) / 2)}" cy="94.5" rx="${r2((hi - lo) / 2)}" ry="2.4"/>`;
+}
+
+// Crop the stage to the pose (all keyframes), kept at the stage's 6:5 shape
+// with a minimum size, so each figure fills its frame without small poses
+// being blown up.
+function viewBox(def) {
+  const xs = [];
+  const ys = [];
+  for (const f of def.frames) {
+    for (const [key, value] of Object.entries(f)) {
+      if (!Array.isArray(value)) continue;
+      const pad = key === "head" ? 9 : 7;
+      xs.push(value[0] - pad, value[0] + pad);
+      ys.push(value[1] - pad, value[1] + pad);
+    }
+  }
+  if (def.post) { xs.push(def.post - 5); ys.push(2); }
+  if (def.view !== "top") ys.push(97.5);
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const y0 = Math.min(...ys);
+  const y1 = Math.max(...ys);
+  let w = Math.max(x1 - x0, 66);
+  let h = Math.max(y1 - y0, 55);
+  if (w / h > 1.2) h = w / 1.2; else w = h * 1.2;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  return `${r2(cx - w / 2)} ${r2(cy - h / 2)} ${r2(w)} ${r2(h)}`;
 }
 
 // Inline SVG for a stretch (empty string for an unknown id). `still` renders
@@ -173,18 +276,21 @@ export function stretchFigureSvg(id, { still = false, title = "" } = {}) {
   const frames = still ? [def.frames[0]] : def.frames;
   const dur = def.dur || 5;
   const n = frames.length;
-  const framePaths = frames.map(paths);
-  const part = (key, cls) => {
-    const values = framePaths.map((p) => p[key]);
-    return `<path class="${cls}" d="${values[0]}">${animate("d", values, dur, n)}</path>`;
+  const all = frames.map((f) => parts(f, def));
+  const get = (path) => all.map((p) => path.split(".").reduce((o, k) => o[k], p));
+  const part = (path, cls) => {
+    const values = get(path);
+    return `<path class="${cls}" d="${values[0]}">${animate(values, dur, n)}</path>`;
   };
-  const heads = frames.map((f) => f.head);
-  const head = `<circle class="sf-head" cx="${heads[0][0]}" cy="${heads[0][1]}" r="7">${animate("cx", heads.map((h) => h[0]), dur, n)}${animate("cy", heads.map((h) => h[1]), dur, n)}</circle>`;
-  const floor = def.view === "top" ? "" : `<path class="sf-floor" d="M6 95.5 H114"/>`;
+  const front = def.view !== "side";
+  const legParts = (side, far) => `${part(`leg${side}.foot`, far ? "sf-skin-far" : "sf-skin")}${part(`leg${side}.shin`, far ? "sf-skin-far" : "sf-skin")}${part(`leg${side}.thigh`, far ? "sf-skin-far" : "sf-skin")}${part(`leg${side}.shorts`, far ? "sf-shorts-far" : "sf-shorts")}`;
+  const armParts = (side, far) => `${part(`arm${side}.upper`, far ? "sf-skin-far" : "sf-skin")}${part(`arm${side}.fore`, far ? "sf-skin-far" : "sf-skin")}${part(`arm${side}.hand`, far ? "sf-skin-far" : "sf-skin")}`;
+  // Front/top views show both sides at full tone; side views shade the far limbs.
+  const body = front
+    ? legParts("F", false) + legParts("N", false) + part("pelvis", "sf-shorts") + part("neckPart", "sf-skin") + part("chest", "sf-top") + part("belly", "sf-top") + part("shoulders", "sf-top") + armParts("F", false) + armParts("N", false)
+    : armParts("F", true) + legParts("F", true) + legParts("N", false) + part("neckPart", "sf-skin") + part("chest", "sf-top") + part("belly", "sf-top") + armParts("N", false);
+  const head = part("hair", "sf-hair") + part("face", "sf-skin");
   const post = def.post ? `<rect class="sf-post" x="${def.post - 4}" y="2" width="5" height="93" rx="1.5"/>` : "";
   const label = title ? `<title>${title.replace(/[<&]/g, "")}</title>` : "";
-  return `<svg class="stretch-figure-svg" viewBox="0 0 120 100" role="img" aria-label="${(title || id).replace(/["<&]/g, "")}">${label}${floor}${post}`
-    // Front/top views show both sides equally; side views fade the far limbs.
-    + `<g class="${def.view === "side" ? "sf-far" : "sf-both"}">${part("armF", "sf-limb")}${part("legF", "sf-limb")}</g>`
-    + `<g class="sf-near">${part("torso", "sf-torso")}${part("girdle", "sf-limb")}${part("legN", "sf-limb")}${part("armN", "sf-limb")}${head}</g></svg>`;
+  return `<svg class="stretch-figure-svg" viewBox="${viewBox(def)}" role="img" aria-label="${(title || id).replace(/["<&]/g, "")}">${label}${shadow(def)}${post}<g class="sf-body">${body}${head}</g></svg>`;
 }

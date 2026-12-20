@@ -119,9 +119,13 @@ Two-sided clips show **one side only**; the player mirrors the clip
 - Session: `count` = seconds held (Σ per-stretch `t`), `stretchRoutineId`,
   `stretchDurationSeconds`, `stretchItems` [{s, t}] → D1 `stretch_json`.
   Stretch sessions may exceed the usual 2000 count cap (up to 4 h).
-- Phase 2: add `clip: true` to a stretch in `STRETCHES` once its
-  `assets/stretch/<id>-dark.mp4`/`-light.mp4` exist — the player swaps the
-  drawn figure for the video and mirrors it for side two.
+- Drawn figures (phase 1): filled clay-toy bodies in the clip character's
+  palette (skin, orange top, darker shorts, dark hair), cropped to each pose.
+- Phase 2, per clip: drop `assets/stretch/<id>-dark.mp4`/`-light.mp4`, run
+  `node scripts/stretch-stills.js <id>` (ffmpeg; writes the list thumbnails to
+  `assets/stretch/stills/<id>-<theme>.webp`), then add `clip: true` to the
+  stretch in `STRETCHES` — the player swaps the drawn figure for the video
+  (mirrored for side two) and lists show the still.
 - New voice lines (stretch names, "Switch sides", "Last one", finish line)
   fall back to speechSynthesis until `node scripts/generate-voice.js` runs.
 

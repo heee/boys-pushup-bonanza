@@ -18166,6 +18166,17 @@ const stState = {
   swapIndex: null,
 };
 
+// Small picture of a stretch for lists: a still from its demo clip once the
+// clip exists (assets/stretch/stills/, made by scripts/stretch-stills.js),
+// otherwise the drawn figure.
+function stretchThumbHTML(id) {
+  if (stretchById(id)?.clip) {
+    const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    return `<img src="assets/stretch/stills/${id}-${theme}.webp" alt="" loading="lazy" decoding="async">`;
+  }
+  return stretchFigureSvg(id, { still: true });
+}
+
 function getStretchEdits() {
   try {
     const raw = JSON.parse(localStorage.getItem(LS.stretchRoutines) || "{}");
@@ -18211,7 +18222,7 @@ function renderStretchPreview() {
     const preset = routine.items[index];
     const changedTime = !preset || preset.sec !== entry.sec;
     return `<div class="st-row">
-      <div class="st-thumb" aria-hidden="true">${stretchFigureSvg(entry.stretchId, { still: true })}</div>
+      <div class="st-thumb" aria-hidden="true">${stretchThumbHTML(entry.stretchId)}</div>
       <div class="st-row-copy">
         <div class="st-row-name">${escapeHtml(stretch.name)}</div>
         <div class="st-row-sub">${escapeHtml(stretch.area)} · <span class="st-row-time${changedTime ? " is-override" : ""}">${escapeHtml(stretchTimeLabel(entry))}</span></div>
@@ -18255,7 +18266,7 @@ function openStretchSwap(index) {
     const isCurrent = id === current.stretchId;
     const tag = isCurrent ? "Current" : inRoutine.has(id) ? "In routine" : stretch.sides === 2 ? "Both sides" : "";
     return `<button type="button" class="st-swap-option${isCurrent ? " is-current" : ""}" data-st-pick="${id}"${isCurrent ? " disabled" : ""}>
-      <span class="st-thumb" aria-hidden="true">${stretchFigureSvg(id, { still: true })}</span>
+      <span class="st-thumb" aria-hidden="true">${stretchThumbHTML(id)}</span>
       <span class="st-row-copy"><span class="st-row-name">${escapeHtml(stretch.name)}</span><span class="st-row-sub" style="display:block">${escapeHtml(stretch.area)}</span></span>
       <span class="st-swap-tag">${tag}</span>
     </button>`;

@@ -5,7 +5,8 @@
   prioritized next build** after Situps. **Dead hang** (docs/deadhang-mode-plan.md) shipped 2026-10-27 ahead of
   that queue; its camera timing still needs on-device threshold tuning.
 - **Stretches mode** phase 1 shipped 2026-12-20 (docs/stretch-mode-plan.md). Clips come later
-  from Henning per docs/stretch-clip-brief.md — wire each in by adding `clip: true` to its stretch.
+  from Henning per docs/stretch-clip-brief.md — wire each in: `node scripts/stretch-stills.js <id>`
+  (list thumbnails), then `clip: true` on its stretch.
 - **Sign-in / App Store:** plan agreed and parked in docs/sign-in-plan.md (Apple + Google
   sign-in, name claiming, cutover 2026-12-20, then ID migration, per-user visibility, iOS
   wrapper). Waiting on Henning's Apple/Google client IDs; when he says "execute the sign-in
