@@ -2,8 +2,8 @@
 // sessions/games already synced. Every card reduces to a time series of a
 // non-decreasing value; a tier unlocks at the first point that reaches its
 // threshold, which also gives us the unlock date for free.
-import { expandHollandProjections } from "../stats.js?v=2";
-import { usageByMode } from "./explore-modes.js?v=158";
+import { expandHollandProjections } from "../stats.js?v=3";
+import { usageByMode } from "./explore-modes.js?v=159";
 
 export const TROPHY_TIERS = Object.freeze([
   { id: "bronze", label: "Bronze" },
@@ -125,6 +125,7 @@ export function trophyCards({ totalModes = 20 } = {}) {
     { id: "deadhang", section: "volume", title: "Dead hang", icon: { kind: "type", id: "deadhang" }, format: "time", thresholds: [300, 1800, 7200, 36000, 90000], series: (c) => cumulative(c.pool.filter(ofType("deadhang")), c.ts, (s) => s.count) },
     { id: "grip", section: "volume", title: "Grip", icon: { kind: "type", id: "grip" }, unit: "squeezes", thresholds: [100, 1000, 5000, 25000, 100000], series: (c) => cumulative(c.pool.filter(ofType("grip")), c.ts, (s) => s.count) },
     { id: "kettlebell", section: "volume", title: "Kettlebell", icon: { kind: "type", id: "kettlebell" }, unit: "lbs", format: "compact", thresholds: [5000, 50000, 250000, 1000000, 5000000], series: (c) => cumulative(c.raw.filter(ofType("kettlebell")), c.ts, (s) => s.kettlebellVolumeLbs) },
+    { id: "stretches", section: "volume", title: "Stretches", icon: { kind: "type", id: "stretches" }, format: "time", thresholds: [1800, 10800, 36000, 108000, 360000], series: (c) => cumulative(c.raw.filter(ofType("stretch")), c.ts, (s) => s.count) },
     { id: "circuits", section: "volume", title: "Circuits", icon: { kind: "type", id: "circuits" }, unit: "rounds", thresholds: [5, 25, 100, 250, 500], series: (c) => cumulative(c.raw, c.ts, (s) => (s.type === "holland" ? s.hollandCircuits : s.type === "chainofpain" ? s.chainOfPainCycles : 0)) },
     // Feats
     { id: "best-set", section: "feats", title: "Best pushup set", icon: { kind: "stat", id: "award" }, unit: "reps", thresholds: [25, 50, 75, 100, 150], series: (c) => runningMax(c.raw.filter((s) => isPushup(s) && s.mode !== "pulse"), c.ts, (s) => s.count) },

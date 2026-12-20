@@ -25,9 +25,11 @@ test("Explore ordering preserves Chase priority, locks, and roadmap", () => {
   // list order).
   const otherIds = ready.filter((item) => item.section === "other").map((item) => item.mode.id);
   assert.equal(otherIds.at(-1), "chainofpain");
-  // The Kettlebell section comes last, one card per preset in preset order.
+  // The Kettlebell section, one card per preset in preset order.
   assert.deepEqual(ready.filter((item) => item.section === "kettlebell").map((item) => item.mode.id), ["kb-five-alive", "kb-throne-room", "kb-core-ten", "kb-iron-grip", "kb-windmill", "kb-gun-show"]);
-  assert.equal(ready.at(-1).mode.id, "kb-gun-show");
+  // Stretches routines follow, in routine order.
+  assert.deepEqual(ready.filter((item) => item.section === "stretch").map((item) => item.mode.id), ["st-quick-reset", "st-morning-mobility", "st-flexibility-builder"]);
+  assert.equal(ready.at(-1).mode.id, "st-flexibility-builder");
   const pushupIds = ready.filter((item) => item.section === "pushups").map((item) => item.mode.id);
   assert.equal(pushupIds.at(-1), "tow");
   assert.ok(!pushupIds.includes("fortune") && !pushupIds.includes("boss"));

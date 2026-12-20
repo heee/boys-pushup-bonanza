@@ -1,4 +1,5 @@
 import { KETTLEBELL_WORKOUTS } from "../modes/kettlebell-workouts.js";
+import { STRETCH_ROUTINES, stretchTotals } from "../modes/stretch-routines.js";
 
 export const EXPLORE_MODES = [
   { id: "classic", icon: "💪", title: "Classic", tagline: "Straight sets, no gimmicks", live: true },
@@ -28,12 +29,14 @@ export const EXPLORE_MODES = [
   // One card per preset kettlebell workout, in their own "Kettlebell" section
   // (see docs/kettlebell-mode-plan.md). Ids are "kb-<workout id>".
   ...KETTLEBELL_WORKOUTS.map((workout) => ({ id: `kb-${workout.id}`, icon: workout.icon, title: workout.name, tagline: workout.tagline, live: true, kettlebellWorkoutId: workout.id })),
+  // One card per Stretches routine (docs/stretch-mode-plan.md). Ids are "st-<routine id>".
+  ...STRETCH_ROUTINES.map((routine) => ({ id: `st-${routine.id}`, icon: routine.icon, title: routine.name, tagline: `~${stretchTotals(routine.items).minutes} min · ${routine.tagline}`, live: true, stretchRoutineId: routine.id })),
 ];
 
 export function usageByMode(sessions) {
   const counts = new Map();
   for (const session of sessions) {
-    const id = session.type === "plank" ? "plank" : session.type === "deadhang" ? "deadhang" : session.type === "grip" ? (session.gripTrainer === "ring" ? "gripring" : "grip") : session.type === "pullup" ? "pullup" : session.type === "squat" ? "squat" : session.type === "situp" ? "situp" : session.type === "holland" ? "holland" : session.type === "chainofpain" ? "chainofpain" : session.type === "kettlebell" ? `kb-${session.kettlebellWorkoutId}` : (session.mode || "classic");
+    const id = session.type === "plank" ? "plank" : session.type === "deadhang" ? "deadhang" : session.type === "grip" ? (session.gripTrainer === "ring" ? "gripring" : "grip") : session.type === "pullup" ? "pullup" : session.type === "squat" ? "squat" : session.type === "situp" ? "situp" : session.type === "holland" ? "holland" : session.type === "chainofpain" ? "chainofpain" : session.type === "kettlebell" ? `kb-${session.kettlebellWorkoutId}` : session.type === "stretch" ? `st-${session.stretchRoutineId}` : (session.mode || "classic");
     if (id) counts.set(id, (counts.get(id) || 0) + 1);
   }
   return counts;
@@ -80,7 +83,7 @@ export function exploreModesModel({ sessions, hasPR, refresh, chasePrepared, cha
       : lockedForPulse ? `${pulseUnlock.validCount}/${pulseUnlock.needed} Classic sessions logged`
       : lockedForCock ? `${cockUnlock.validCount}/${cockUnlock.needed} Classic sessions logged`
       : "Coming soon";
-    const section = mode.kettlebellWorkoutId ? "kettlebell" : OTHER_EXERCISE_IDS.has(mode.id) ? "other" : "pushups";
+    const section = mode.kettlebellWorkoutId ? "kettlebell" : mode.stretchRoutineId ? "stretch" : OTHER_EXERCISE_IDS.has(mode.id) ? "other" : "pushups";
     return { mode, index, playable, tagline, status, section, usage: usage.get(mode.id) || 0 };
   });
   const pushups = orderBucket(decorated.filter((item) => item.section === "pushups"));
@@ -88,7 +91,8 @@ export function exploreModesModel({ sessions, hasPR, refresh, chasePrepared, cha
   // Kettlebell keeps its preset order (no usage re-sorting) so the list reads
   // the same every visit.
   const kettlebell = decorated.filter((item) => item.section === "kettlebell");
-  return [...pushups, ...other, ...kettlebell];
+  const stretch = decorated.filter((item) => item.section === "stretch");
+  return [...pushups, ...other, ...kettlebell, ...stretch];
 }
 
 // ------------------- Home Type → Mode → Modifier -------------------
@@ -105,6 +109,7 @@ export const WORKOUT_TYPES = [
   { id: "planks", title: "Planks", tagline: "Hold your ground, beat your time", defaultMode: "plank" },
   { id: "circuits", title: "Circuits", tagline: "Holland Mode, Chain of Pain", defaultMode: "holland" },
   { id: "kettlebell", title: "Kettlebell", tagline: "Five Alive, Throne Room, Core Ten, Iron Grip, Windmill, Gun Show", defaultMode: "kb-five-alive" },
+  { id: "stretches", title: "Stretches", tagline: "Quick Reset, Morning Mobility, Flexibility Builder", defaultMode: "st-morning-mobility" },
 ];
 
 const TYPE_BY_SINGLE_MODE = { squat: "squats", pullup: "pullups", deadhang: "deadhang", grip: "grip", gripring: "grip", situp: "situps", plank: "planks", holland: "circuits", chainofpain: "circuits" };
@@ -112,6 +117,7 @@ const TYPE_BY_SINGLE_MODE = { squat: "squats", pullup: "pullups", deadhang: "dea
 export function workoutTypeForMode(modeId) {
   if (!modeId) return "pushups";
   if (modeId.startsWith("kb-")) return "kettlebell";
+  if (modeId.startsWith("st-")) return "stretches";
   return TYPE_BY_SINGLE_MODE[modeId] || "pushups";
 }
 

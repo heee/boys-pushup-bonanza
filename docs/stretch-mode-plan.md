@@ -1,6 +1,6 @@
 # Stretches mode — plan
 
-Status: **planned** (agreed 2026-12-20). Clip brief: docs/stretch-clip-brief.md.
+Status: **phase 1 shipped 2026-12-20** (drawn figures; clips pending). Needs the manual D1 migration `worker/migrations/0013_stretch.sql`. Clip brief: docs/stretch-clip-brief.md.
 
 Guided stretch routines with a looping demo per stretch, modelled on the
 Kettlebell workouts (preset routine → guided player → logged session).
@@ -15,7 +15,7 @@ Kettlebell workouts (preset routine → guided player → logged session).
 | 4 | Dosage | Flexibility needs ~30–60 s holds and ~5+ min/week per muscle group — the weekend Builder supplies the dose, the daily routines maintain it. |
 | 5 | Morning safety | No deep rounded forward folds first thing (discs are most swollen after waking): hamstrings are stretched flat-backed (half-kneeling, Down Dog, lying). |
 | 6 | Guidance | Spoken cue naming each stretch, "switch sides" at the halfway point, chime at hold end, 5 s get-into-position transition (not counted as stretch time). |
-| 7 | Tracking | Full citizen: minutes stretched show on the Board, feed and trophies. **Open:** Roadtrip — it ranks reps and excludes timed modes (plank/dead hang/grip) today; decide whether stretch minutes join it at build time. |
+| 7 | Tracking | Full citizen: minutes stretched show on the Board, feed and trophies. **Excluded from Roadtrip**, like plank (decided at build). |
 | 8 | Progress tests | Parked for a later phase (e.g. toe-reach / deep-squat / shoulder-reach check-in). |
 | 9 | Animations | Phase 1: code-drawn SVG figures so the mode ships end to end. Phase 2: themed video clips per stretch (Henning generates them from the clip brief), swapped in stretch by stretch. |
 
@@ -110,6 +110,20 @@ Two-sided clips show **one side only**; the player mirrors the clip
 4. Logging end to end (Worker, Board, feed, trophies); Roadtrip decision.
 5. Verify on phone width, light + dark, element by element.
 6. Phase 2: wire in clips as they arrive.
+
+## As built (phase 1)
+
+- Routines appear as modes `st-<routine id>` under a **Stretches** type on Home
+  (and `#mode=st-…` links). Times step in 15 s (0:15–2:00); side switch is a
+  4 s changeover; edits are saved per user per routine (`bpb-stretch-routines`).
+- Session: `count` = seconds held (Σ per-stretch `t`), `stretchRoutineId`,
+  `stretchDurationSeconds`, `stretchItems` [{s, t}] → D1 `stretch_json`.
+  Stretch sessions may exceed the usual 2000 count cap (up to 4 h).
+- Phase 2: add `clip: true` to a stretch in `STRETCHES` once its
+  `assets/stretch/<id>-dark.mp4`/`-light.mp4` exist — the player swaps the
+  drawn figure for the video and mirrors it for side two.
+- New voice lines (stretch names, "Switch sides", "Last one", finish line)
+  fall back to speechSynthesis until `node scripts/generate-voice.js` runs.
 
 ## Out of scope (for now)
 

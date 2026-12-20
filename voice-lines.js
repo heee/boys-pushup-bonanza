@@ -25,6 +25,7 @@
 // PRESETS map (that one also carries the voice/instructions, which are a
 // generation-time-only concern and don't belong in the browser bundle).
 import { KETTLEBELL_EXERCISES } from "./modes/kettlebell-workouts.js";
+import { STRETCHES } from "./modes/stretch-routines.js";
 
 export const VOICE_PRESETS = [
   { id: "default", label: "Default", dir: "" },
@@ -45,6 +46,12 @@ export const MAX_WHOLE_NUMBER = 150;
 export const KETTLEBELL_PHRASES = ["Round", "Rest", "Next up", "Switch sides", "Go", "Max reps", "Hold it", "reps", "Get ready"];
 export const KETTLEBELL_FINISH_LINE = (lbs) => `Workout complete. ${lbs} pounds moved.`;
 export const KETTLEBELL_FINISH_NO_WEIGHT_LINE = "Workout complete. Nice work.";
+
+// Stretches mode (docs/stretch-mode-plan.md): each stretch's spoken name
+// (from the stretch library) during get-ready, "Switch sides" at the side
+// change, and a calm finish line.
+export const STRETCH_PHRASES = ["Switch sides", "Last one"];
+export const STRETCH_FINISH_LINE = "Stretching complete. Nice and loose.";
 
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
   "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
@@ -766,6 +773,9 @@ export function buildCorpus() {
   for (const exercise of Object.values(KETTLEBELL_EXERCISES)) add(exercise.spoken, "calm");
   for (const frag of templateFragments(KETTLEBELL_FINISH_LINE)) add(frag, "hype");
   add(KETTLEBELL_FINISH_NO_WEIGHT_LINE, "hype");
+  for (const phrase of STRETCH_PHRASES) add(phrase, "calm");
+  for (const stretch of Object.values(STRETCHES)) add(stretch.spoken, "calm");
+  add(STRETCH_FINISH_LINE, "calm");
   add(PYRAMID_APEX_LINE, "hype");
   add(PYRAMID_TURNAROUND_LINE, "hype");
   add(PYRAMID_COMPLETE_LINE, "hype");

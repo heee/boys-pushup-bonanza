@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="Bonanza">
 <link rel="icon" href="icons/icon-192.png">
 
-<link rel="stylesheet" href="style.css?v=383">
+<link rel="stylesheet" href="style.css?v=384">
 <script>
   // Apply saved theme before first paint to avoid a flash of the wrong theme.
   try {
@@ -1315,6 +1315,74 @@
 
       <button id="btn-kettlebell-quit" type="button" class="kb-fab kb-fab-quit hidden" aria-label="End workout">End workout</button>
     </section>
+
+    <!-- ============ SCREEN: STRETCH ROUTINE (docs/stretch-mode-plan.md) ============ -->
+    <section id="screen-stretch-preview" class="screen">
+      <div class="edit-profile-header">
+        <button id="btn-stretch-preview-back" type="button" class="challenge-detail-back">← Modes</button>
+      </div>
+      <h1 class="screen-title screen-title-with-icon"><span id="stretch-preview-icon" class="screen-title-icon" aria-hidden="true"></span><span id="stretch-preview-title">Stretches</span></h1>
+      <p id="stretch-preview-meta" class="screen-sub"></p>
+      <div id="stretch-preview-list" class="st-preview-list"></div>
+      <div class="st-preview-foot">
+        <p id="stretch-preview-best" class="pulse-best-run"></p>
+        <button id="btn-stretch-reset" type="button" class="st-reset hidden">Reset to default</button>
+      </div>
+      <button id="btn-stretch-start" type="button" class="btn btn-giant btn-primary">Start</button>
+    </section>
+
+    <!-- ============ SCREEN: STRETCH PLAYER ============ -->
+    <section id="screen-stretch-workout" class="screen">
+      <div id="stretch-confetti" class="confetti" aria-hidden="true"></div>
+
+      <div id="stretch-play-stage" class="st-stage hidden">
+        <p id="stretch-play-position" class="workout-eyebrow"></p>
+        <h2 id="stretch-play-name" class="kb-exercise-name"></h2>
+        <p id="stretch-play-side" class="kb-target"></p>
+        <div class="st-demo">
+          <svg class="st-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="st-ring-track" cx="50" cy="50" r="47"/>
+            <circle id="stretch-ring-fill" class="st-ring-fill" cx="50" cy="50" r="47" pathLength="100"/>
+          </svg>
+          <div id="stretch-demo-figure" class="st-demo-figure"></div>
+          <div id="stretch-demo-clip" class="st-demo-clip hidden" aria-hidden="true"><video muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+        </div>
+        <div id="stretch-play-timer" class="st-timer" role="timer" aria-label="Time remaining">0:00</div>
+        <p id="stretch-play-cue" class="st-cue"></p>
+        <div class="st-controls">
+          <button id="btn-stretch-prev" type="button" class="st-ctrl" aria-label="Previous stretch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M19 5 9 12l10 7z"/></svg></button>
+          <button id="btn-stretch-pause" type="button" class="st-ctrl st-ctrl-main" aria-label="Pause"><svg class="st-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14"/><path d="M15 5v14"/></svg><svg class="st-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg></button>
+          <button id="btn-stretch-next" type="button" class="st-ctrl" aria-label="Next stretch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M5 5l10 7-10 7z"/></svg></button>
+        </div>
+        <p id="stretch-play-next" class="st-next"></p>
+      </div>
+
+      <div id="stretch-done-stage" class="kb-stage hidden">
+        <h1 class="screen-title">Stretching complete! 🧘</h1>
+        <div id="stretch-done-total" class="summary-count">0:00</div>
+        <p class="kb-volume-label">stretched</p>
+        <p id="stretch-done-meta" class="screen-sub"></p>
+        <div id="stretch-done-table" class="kb-done-table"></div>
+        <div id="stretch-sync-status" class="sync-status" role="status" aria-live="polite"></div>
+        <div class="summary-actions">
+          <button id="btn-stretch-done-home" class="btn btn-primary btn-large">Done</button>
+        </div>
+      </div>
+
+      <button id="btn-stretch-quit" type="button" class="kb-fab kb-fab-quit hidden" aria-label="End stretching">End stretching</button>
+    </section>
+
+    <!-- Swap sheet: pick a replacement stretch for one routine slot. -->
+    <div id="stretch-swap-sheet" class="st-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="stretch-swap-title">
+      <div class="st-sheet-backdrop" data-st-close></div>
+      <div class="st-sheet-panel">
+        <div class="st-sheet-head">
+          <h2 id="stretch-swap-title" class="st-sheet-title">Swap stretch</h2>
+          <button type="button" class="st-sheet-close" data-st-close aria-label="Close">✕</button>
+        </div>
+        <div id="stretch-swap-list" class="st-swap-list"></div>
+      </div>
+    </div>
 
     <!-- ============ SCREEN: SITUP WORKOUT ============ -->
     <section id="screen-situp-workout" class="screen">

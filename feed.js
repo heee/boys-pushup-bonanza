@@ -2,7 +2,7 @@
 // the Home feed's items from data /data already returns, plus reaction
 // helpers. Every item id is stable across rebuilds: it's the key reactions
 // are stored under.
-import { expandHollandProjections, periodStart } from "./stats.js?v=2";
+import { expandHollandProjections, periodStart } from "./stats.js?v=3";
 import { streakSeries } from "./screens/trophies.js?v=3";
 
 export const FEED_REACTIONS = Object.freeze(["💪", "🔥", "😂", "👑", "😤", "👏", "💀", "🫡", "🐐", "🤡", "😮"]);
@@ -12,7 +12,7 @@ export const STREAK_MILESTONES = Object.freeze([7, 30, 50, 100, 365]);
 
 // Same buckets as app.js sessionActivity().
 export function feedExercise(s) {
-  const byType = { plank: "planks", deadhang: "deadhang", grip: "grip", pullup: "pullups", squat: "squats", situp: "situps", holland: "holland", chainofpain: "chainofpain", kettlebell: "kettlebell" };
+  const byType = { plank: "planks", deadhang: "deadhang", grip: "grip", pullup: "pullups", squat: "squats", situp: "situps", holland: "holland", chainofpain: "chainofpain", kettlebell: "kettlebell", stretch: "stretches" };
   return byType[s.type] || "pushups";
 }
 

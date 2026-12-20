@@ -23,6 +23,7 @@ import {
   FIXED_PHRASES,
   KETTLEBELL_FINISH_LINE,
   KETTLEBELL_FINISH_NO_WEIGHT_LINE,
+  STRETCH_FINISH_LINE,
   FUN_MESSAGES,
   FUN_MESSAGES_PLANK,
   FUN_MESSAGES_DEADHANG,
@@ -86,7 +87,7 @@ import {
   WHEEL_TEMPO_LINE,
   numberToWords,
   zenCompletionLine,
-} from "./voice-lines.js?v=150";
+} from "./voice-lines.js?v=151";
 import { GRIP_DEFAULT_SEC_PER_SQUEEZE, gripHandTotals, gripLapDurations, gripLapHand, gripRateFor, gripSuggestedCount } from "./modes/grip.js?v=2";
 import {
   deactivateVoice,
@@ -97,13 +98,14 @@ import {
   playGhostBoo,
   playZenGong,
   playPulseTick,
+  playStretchChime,
   playSharpshooterHit,
   setVoicePreset,
   speakCalm,
   speakClips,
   speakFallback,
   unlockVoice,
-} from "./voice.js?v=156";
+} from "./voice.js?v=157";
 import { buildChasePlan, chaseProgress, crossedLeadMilestone } from "./chase.js";
 import { buildLadderMarkers, buildLadderRivals, groupLadderMarkers, ladderMarkerMilestones, shouldCompactLadderRivals } from "./ladder-rivals.js?v=3";
 import { WHEEL_SEGMENTS, displaySegments, resolveWheelSpin, numberRangeMidpoint } from "./wheel-mode.js?v=4";
@@ -125,25 +127,25 @@ import {
 import { createCameraController, createDetectorPool, shareEngineCompile } from "./camera.js?v=4";
 import { createFramingTracker, mapRect, IDENTITY_FRAMING } from "./camera-framing.js?v=1";
 import { nextGhostCueAt, playGhostSurpassEffect, playSingleGhostEffect } from "./ghost-effect.js";
-import { bestFor, computeStreakCore as calculateStreak, filterByMode, goalPaceStatus, periodStart, weightedMultiplier } from "./stats.js?v=2";
+import { bestFor, computeStreakCore as calculateStreak, filterByMode, goalPaceStatus, periodStart, weightedMultiplier } from "./stats.js?v=3";
 import { chaseSummaryResult, chaseSummaryText, correctedSummaryTotals, pushupPaceNote, weightedSummaryText } from "./screens/summary.js";
 import { personalStatsModel } from "./screens/dashboard.js";
-import { modeStatsModel, modifiersUsedStat, modesUsedStat, exerciseTypesUsedStat, totalTimeStat, countriesVisitedStat, citiesVisitedStat } from "./screens/mode-stats.js?v=151";
-import { modeBreakdownModel } from "./screens/mode-breakdown.js?v=8";
-import { comparisonModel } from "./screens/comparison.js?v=140";
+import { modeStatsModel, modifiersUsedStat, modesUsedStat, exerciseTypesUsedStat, totalTimeStat, countriesVisitedStat, citiesVisitedStat } from "./screens/mode-stats.js?v=152";
+import { modeBreakdownModel } from "./screens/mode-breakdown.js?v=9";
+import { comparisonModel } from "./screens/comparison.js?v=141";
 import { challengeActivityId, challengeLeaderboardRows, challengeOverviewStats, challengePrProgress, challengeShareContext, challengeStatus, challengeStatusLabel, challengeWindow, challengeWindowProgress, daysLeft, daysUntilStart, formatChallengeDates, progressThermometerModel, recentChallengeSessions } from "./screens/challenges.js?v=212";
 import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresChecked, bingoWinners, cycleFromStart as bingoCycleFromStart, cycleIndexForDate, cycleStartDateForIndex, generateBingoBoard, isBingoCycleId } from "./screens/bingo.js?v=6";
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
-import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=158";
-import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=9";
-import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=5";
-import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=3";
+import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=159";
+import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=10";
+import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=6";
+import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=4";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
 import { orderedUserNames, renameCachedIdentity, userSelectionModel, visibleUserSessions } from "./screens/users.js";
-import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=17";
+import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=18";
 import { ladderRungRows, workoutHeroModel, workoutHudModel } from "./workout-modes.js?v=155";
-import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=18";
+import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=19";
 import { applyTurn, chooseHorseTarget, createHorseGame, currentTurnPlayer, HORSE_TIME_LIMITS, horsePlayerRows, horseTargetLabel, isTimeUp } from "./horse.js";
 import { horseChoiceCopy, horseInviteUrl, horseSummaryRows, horseSummaryStats, horseTargetWasLowered, horseTurnHeroCopy, horseWordChips, openHorseJoinModel } from "./screens/horse.js";
 import { randomHorseWord } from "./horse-words.js";
@@ -214,6 +216,23 @@ import {
   kettlebellTotals,
   kettlebellUpdatePace,
 } from "./modes/kettlebell.js";
+import {
+  STRETCHES,
+  STRETCH_MAX_SEC,
+  STRETCH_MIN_SEC,
+  stretchBuildSession,
+  stretchById,
+  stretchDecodeItems,
+  stretchFormatClock,
+  stretchItemsCustomized,
+  stretchRoutineById,
+  stretchRoutineItems,
+  stretchStepSec,
+  stretchTimeLabel,
+  stretchTimeline,
+  stretchTotals,
+} from "./modes/stretch-routines.js";
+import { stretchFigureSvg } from "./modes/stretch-figures.js";
 import { deriveSitupThresholds, estimateSitupRange, situpCalibrationValid, situpFrameRatio, situpSwing, SITUP_MIN_SWING } from "./modes/situp.js";
 import {
   PULSE_BAND_WIDTHS,
@@ -401,6 +420,7 @@ const LS = {
   hollandDifficulty: "bpb-holland-difficulty",
   chainOfPainDuration: "bpb-chainofpain-duration",
   kettlebellProfiles: "bpb-kettlebell-profiles",
+  stretchRoutines: "bpb-stretch-routines",
   homeType: "bpb-home-type",
   homeMode: "bpb-home-mode",
   activeGroups: "bpb-active-groups",
@@ -444,6 +464,7 @@ const LEADERBOARD_MODE_OPTIONS = [
   { id: "holland", label: "Holland" },
   { id: "chainofpain", label: "Chain of Pain" },
   { id: "kettlebell", label: "Kettlebell" },
+  { id: "stretches", label: "Stretches" },
 ];
 const LEADERBOARD_MODE_IDS = new Set(LEADERBOARD_MODE_OPTIONS.map((option) => option.id));
 
@@ -459,19 +480,20 @@ const MY_SESSIONS_MODE_OPTIONS = [
   { id: "holland", label: "Holland" },
   { id: "chainofpain", label: "Chain of Pain" },
   { id: "kettlebell", label: "Kettlebell" },
+  { id: "stretches", label: "Stretches" },
 ];
 
 function sessionActivity(s) {
-  return s.type === "plank" ? "planks" : s.type === "deadhang" ? "deadhang" : s.type === "grip" ? "grip" : s.type === "pullup" ? "pullups" : s.type === "squat" ? "squats" : s.type === "situp" ? "situps" : s.type === "holland" ? "holland" : s.type === "chainofpain" ? "chainofpain" : s.type === "kettlebell" ? "kettlebell" : "pushups";
+  return s.type === "plank" ? "planks" : s.type === "deadhang" ? "deadhang" : s.type === "grip" ? "grip" : s.type === "pullup" ? "pullups" : s.type === "squat" ? "squats" : s.type === "situp" ? "situps" : s.type === "holland" ? "holland" : s.type === "chainofpain" ? "chainofpain" : s.type === "kettlebell" ? "kettlebell" : s.type === "stretch" ? "stretches" : "pushups";
 }
 
 // Activities whose `count` is seconds held rather than reps.
 function isTimedActivity(activity) {
-  return activity === "planks" || activity === "deadhang";
+  return activity === "planks" || activity === "deadhang" || activity === "stretches";
 }
 
 function leaderboardActivity(mode) {
-  return ["planks", "deadhang", "grip", "pullups", "squats", "situps", "holland", "chainofpain", "kettlebell"].includes(mode) ? mode : "pushups";
+  return ["planks", "deadhang", "grip", "pullups", "squats", "situps", "holland", "chainofpain", "kettlebell", "stretches"].includes(mode) ? mode : "pushups";
 }
 
 function activityLabel(activity, singular = false) {
@@ -486,6 +508,7 @@ function activityLabel(activity, singular = false) {
     holland: singular ? "Holland cycle" : "Holland cycles",
     chainofpain: singular ? "Chain of Pain cycle" : "Chain of Pain cycles",
     kettlebell: singular ? "kettlebell workout" : "kettlebell workouts",
+    stretches: singular ? "stretch" : "stretches",
   };
   return words[activity] || words.pushups;
 }
@@ -505,6 +528,7 @@ function activityEmoji(activity) {
     holland: "🇳🇱",
     chainofpain: "⛓️",
     kettlebell: "🏋️",
+    stretches: "🧘",
   };
   return icons[activity] || icons.pushups;
 }
@@ -974,7 +998,7 @@ function invalidateSessionIndex() {
 
 function buildSessionIndex(sessions) {
   const byUser = new Map();
-  const byActivity = { pushups: [], planks: [], deadhang: [], grip: [], pullups: [], squats: [], situps: [], holland: [], chainofpain: [], kettlebell: [] };
+  const byActivity = { pushups: [], planks: [], deadhang: [], grip: [], pullups: [], squats: [], situps: [], holland: [], chainofpain: [], kettlebell: [], stretches: [] };
   const byUserActivity = new Map();
   const byLeaderboardMode = Object.fromEntries(LEADERBOARD_MODE_OPTIONS.map((option) => [option.id, []]));
   const byUserLeaderboardMode = new Map();
@@ -1715,6 +1739,7 @@ const state = {
   hollandSessionLocation: null,
   chainOfPainActive: false,
   kettlebellActive: false,
+  stretchActive: false,
   chainOfPainBest: 0,
   chainOfPainDuration: savedChainOfPainDuration(),
   chainOfPainSessionLocation: null,
@@ -2130,6 +2155,8 @@ const TAB_FOR_SCREEN = {
   "screen-chainofpain-workout": "btn-nav-home",
   "screen-kettlebell-preview": "btn-nav-home",
   "screen-kettlebell-workout": "btn-nav-home",
+  "screen-stretch-preview": "btn-nav-home",
+  "screen-stretch-workout": "btn-nav-home",
   "screen-summary": "btn-nav-home",
   "screen-dashboard": "btn-nav-dashboard",
   "screen-user-compare": "btn-nav-dashboard",
@@ -2211,7 +2238,8 @@ function showScreen(id) {
     (id === "screen-situp-workout" && state.situpActive) ||
     (id === "screen-holland-workout" && state.hollandActive) ||
     (id === "screen-chainofpain-workout" && state.chainOfPainActive) ||
-    (id === "screen-kettlebell-workout" && state.kettlebellActive);
+    (id === "screen-kettlebell-workout" && state.kettlebellActive) ||
+    (id === "screen-stretch-workout" && state.stretchActive);
   setChromeMinimized(minimized);
   syncHeaderBack();
   const activeTab = id === "screen-session-detail" ? TAB_FOR_SCREEN[state.sessionDetailOrigin] : TAB_FOR_SCREEN[id];
@@ -2396,6 +2424,10 @@ function guardLeaveWorkout(next) {
     const ok = confirm("Leave this kettlebell workout? Your in-progress sets won't be saved.");
     if (!ok) return;
     stopKettlebellHard();
+  } else if (state.screen === "screen-stretch-workout" && state.stretchActive) {
+    const ok = confirm("Leave this stretch routine? Your in-progress time won't be saved.");
+    if (!ok) return;
+    stopStretchHard();
   }
   next();
 }
@@ -3547,7 +3579,7 @@ function renderPushupModePicker() {
   const current = $("pmode-mode");
   const single = SINGLE_MODE_TYPES.has(type.id);
   const selected = single ? null : EXPLORE_MODES.find((mode) => mode.id === state.homeMode);
-  const compactTitles = { dice: "Dice", wheel: "Wheel", chase: "Chase", poker: "Poker", zen: "Zen", holland: "Holland", cock: "Cock", chainofpain: "Chain" };
+  const compactTitles = { "st-quick-reset": "Quick Reset", "st-morning-mobility": "Morning", "st-flexibility-builder": "Builder", dice: "Dice", wheel: "Wheel", chase: "Chase", poker: "Poker", zen: "Zen", holland: "Holland", cock: "Cock", chainofpain: "Chain" };
   // Single-exercise types (Squats, Planks, ...) have no mode to pick.
   const selectedTitle = single ? "None" : selected ? (compactTitles[selected.id] || selected.title) : "Classic";
   const icon = !selected || selected.id === "classic" ? "" : modeIconSvg(selected.id);
@@ -3944,6 +3976,10 @@ $("btn-cock-start").addEventListener("click", () => {
 async function openExploreMode(modeId, { onChaseIneligible } = {}) {
   if (modeId.startsWith("kb-")) {
     openKettlebellPreview(modeId.slice(3));
+    return;
+  }
+  if (modeId.startsWith("st-")) {
+    openStretchPreview(modeId.slice(3));
     return;
   }
   if (modeId === "chase") {
@@ -6489,7 +6525,7 @@ function renderMySessions() {
     row.innerHTML = `
       <span class="my-session-date">${formatSessionRowDate(s.timestamp)}</span>
       <span class="session-badge my-session-mode-badge">${sessionModeLabel(s)}</span>
-      <span class="my-session-count">${(s.type === "plank" || s.type === "deadhang" || s.mode === "pulse") ? formatDuration(s.count * 1000) : formatNumber(s.count)}</span>
+      <span class="my-session-count">${(s.type === "plank" || s.type === "deadhang" || s.type === "stretch" || s.mode === "pulse") ? formatDuration(s.count * 1000) : formatNumber(s.count)}</span>
       <button type="button" class="icon-btn my-session-details-btn" aria-label="Session details">›</button>
     `;
     const open = () => openSessionDetail(s, "screen-settings");
@@ -7732,7 +7768,7 @@ function selectLeaderboardMode(mode) {
 // sub-modes. Landing back on pushups always resets to "All" rather than
 // restoring whichever sub-mode was last picked; Holland isn't in the cycle
 // (dropdown-only) but still needs a sane index to step from if it's active.
-const CHART_ACTIVITY_CYCLE = ["pushups", "planks", "deadhang", "grip", "squats", "pullups", "situps", "holland", "chainofpain", "kettlebell"];
+const CHART_ACTIVITY_CYCLE = ["pushups", "planks", "deadhang", "grip", "squats", "pullups", "situps", "holland", "chainofpain", "kettlebell", "stretches"];
 // Only cycle through activities that actually have a session within the
 // selected time horizon (state.dashboardPeriod), scoped to the same user
 // pool the chart card itself is drawing from — no point swiping to an
@@ -8608,16 +8644,17 @@ function renderSessionDetail() {
   const isHolland = session.type === "holland";
   const isChainOfPain = session.type === "chainofpain";
   const isKettlebell = session.type === "kettlebell";
+  const isStretch = session.type === "stretch";
   const isPulse = session.mode === "pulse";
 
   $("session-detail-user").textContent = `${session.user}'s session`;
   $("session-detail-date").textContent = formatDateTime(session.timestamp);
-  $("session-detail-count").textContent = (isPlank || isDeadhang || isPulse) ? formatDuration(session.count * 1000)
+  $("session-detail-count").textContent = (isPlank || isDeadhang || isPulse || isStretch) ? formatDuration(session.count * 1000)
     : isHolland ? hollandFormatCycles(Number(session.hollandCycles) || 0)
     : isChainOfPain ? chainOfPainFormatCycles(Number(session.chainOfPainCycles) || 0)
     : isKettlebell ? formatNumber(Number(session.kettlebellVolumeLbs) || 0)
     : formatNumber(session.count);
-  $("session-detail-count-label").textContent = isPlank ? "PLANK HOLD" : isDeadhang ? "DEAD HANG" : isGrip ? "TOTAL SQUEEZES" : isPullup ? "TOTAL PULL-UPS" : isSquat ? "TOTAL SQUATS" : isSitup ? "TOTAL CRUNCHES" : isHolland ? "HOLLAND CYCLES" : isChainOfPain ? "CHAIN OF PAIN CYCLES" : isKettlebell ? `LB MOVED · ${(kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "KETTLEBELL").toUpperCase()}` : isPulse ? "TIME IN BAND" : "TOTAL PUSHUPS";
+  $("session-detail-count-label").textContent = isPlank ? "PLANK HOLD" : isDeadhang ? "DEAD HANG" : isGrip ? "TOTAL SQUEEZES" : isPullup ? "TOTAL PULL-UPS" : isSquat ? "TOTAL SQUATS" : isSitup ? "TOTAL CRUNCHES" : isHolland ? "HOLLAND CYCLES" : isChainOfPain ? "CHAIN OF PAIN CYCLES" : isKettlebell ? `LB MOVED · ${(kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "KETTLEBELL").toUpperCase()}` : isStretch ? `STRETCHED · ${(stretchRoutineById(session.stretchRoutineId)?.name || "STRETCHES").toUpperCase()}` : isPulse ? "TIME IN BAND" : "TOTAL PUSHUPS";
 
   const badgeHTML = (badge) => `<span class="session-badge${badge.tone === "modifier" ? " session-badge-modifier" : ""}${badge.tone === "weighted" ? " session-badge-weighted" : ""}">${badge.icon} ${escapeHtml(badge.label)}</span>`;
   const allBadges = sessionBadges(session);
@@ -8630,7 +8667,7 @@ function renderSessionDetail() {
     : "";
   // Exercises that take a modifier show an empty pill when none was used, so
   // the hero reads the same either way; combo/kettlebell modes have none.
-  const takesModifier = !isHolland && !isChainOfPain && !isKettlebell;
+  const takesModifier = !isHolland && !isChainOfPain && !isKettlebell && !isStretch;
   $("session-detail-hero-modifier").innerHTML = modifierBadge ? badgeHTML(modifierBadge)
     : takesModifier ? `<span class="session-badge session-badge-empty">No modifier</span>` : "";
   $("session-detail-badges").innerHTML = allBadges.filter((b) => b.id !== "mode" && b.id !== "modifier").map(badgeHTML).join("");
@@ -8689,7 +8726,7 @@ async function shareSessionDetail() {
   const isKettlebell = session.type === "kettlebell";
   const isPulse = session.mode === "pulse";
   const hollandDifficultyLabel = (d) => (d ? d.charAt(0).toUpperCase() + d.slice(1) : "Normal");
-  const countText = isPlank ? `${formatDuration(session.count * 1000)} plank` : isDeadhang ? `${formatDuration(session.count * 1000)} dead hang` : isGrip ? `${formatNumber(session.count)} gripper squeezes` : isPullup ? `${formatNumber(session.count)} pull-ups` : isSquat ? `${formatNumber(session.count)} squats` : isSitup ? `${formatNumber(session.count)} crunches` : isHolland ? `${(Number(session.hollandCycles) || 0).toFixed(1)} Holland cycles (${hollandDifficultyLabel(session.hollandDifficulty)})` : isChainOfPain ? `${(Number(session.chainOfPainCycles) || 0).toFixed(1)} Chain of Pain cycles${[30, 60, 150, 300].includes(session.chainOfPainDurationSeconds) ? ` (${session.chainOfPainDurationSeconds} seconds per exercise)` : ""}` : isKettlebell ? `${formatNumber(Number(session.kettlebellVolumeLbs) || 0)} lb moved in ${kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "a kettlebell workout"}` : isPulse ? `${formatDuration(session.count * 1000)} held in band (Pulse)` : `${formatNumber(session.count)} pushups`;
+  const countText = isPlank ? `${formatDuration(session.count * 1000)} plank` : isDeadhang ? `${formatDuration(session.count * 1000)} dead hang` : isGrip ? `${formatNumber(session.count)} gripper squeezes` : isPullup ? `${formatNumber(session.count)} pull-ups` : isSquat ? `${formatNumber(session.count)} squats` : isSitup ? `${formatNumber(session.count)} crunches` : isHolland ? `${(Number(session.hollandCycles) || 0).toFixed(1)} Holland cycles (${hollandDifficultyLabel(session.hollandDifficulty)})` : isChainOfPain ? `${(Number(session.chainOfPainCycles) || 0).toFixed(1)} Chain of Pain cycles${[30, 60, 150, 300].includes(session.chainOfPainDurationSeconds) ? ` (${session.chainOfPainDurationSeconds} seconds per exercise)` : ""}` : isKettlebell ? `${formatNumber(Number(session.kettlebellVolumeLbs) || 0)} lb moved in ${kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "a kettlebell workout"}` : session.type === "stretch" ? `${formatDuration(session.count * 1000)} of stretching (${stretchRoutineById(session.stretchRoutineId)?.name || "Stretches"})` : isPulse ? `${formatDuration(session.count * 1000)} held in band (Pulse)` : `${formatNumber(session.count)} pushups`;
   const modifierBadge = sessionBadges(session).find((b) => b.id === "modifier");
   const rings = sessionRings(session, getAllSessionsForDisplay());
   const statRing = [rings.find((r) => r.id === "vsPrior"), rings.find((r) => r.id === "vsAvg")].find((r) => r?.hasData && r.diffPct != null);
@@ -8723,6 +8760,7 @@ function homeModeForSession(session) {
   const id = sessionModeId(session);
   const typeIdToMode = { planks: "plank", squats: "squat", pullups: "pullup", situps: "situp" };
   if (id === "kettlebell") return session.kettlebellWorkoutId ? `kb-${session.kettlebellWorkoutId}` : null;
+  if (id === "stretches") return session.stretchRoutineId ? `st-${session.stretchRoutineId}` : null;
   return typeIdToMode[id] || id;
 }
 
@@ -10358,7 +10396,7 @@ function paintChallengeRecent(sessions) {
         <span class="recent-name">${escapeHtml(s.user)}</span> · ${escapeHtml(capitalizeFirst(sessionActivityPhrase(s).replace(/^a /, "")))} · ${shortAgoLabel(sessionTimestamp(s))}
       </div>
       <div class="recent-count-col">
-        <span class="recent-count">${(s.type === "plank" || s.type === "deadhang") ? formatDuration(s.count * 1000) : formatNumber(s.count)}</span>
+        <span class="recent-count">${(s.type === "plank" || s.type === "deadhang" || s.type === "stretch") ? formatDuration(s.count * 1000) : formatNumber(s.count)}</span>
       </div>
     `;
     row.addEventListener("click", () => openSessionDetail(s, "screen-challenge-detail"));
@@ -18100,6 +18138,427 @@ function renderKettlebellDone(session, log, previous) {
   }).join("");
 }
 
+// ------------------- Stretches (docs/stretch-mode-plan.md) -------------------
+// Guided stretch routines: routine detail (per-stretch time −/+ and swaps,
+// saved per user per routine) → player (get-ready → hold → switch sides →
+// hold, ring countdown, voice + chime) → logged session (count = seconds
+// actually held). Pure rules live in modes/stretch-routines.js; the drawn
+// demo figures in modes/stretch-figures.js.
+
+const STRETCH_EMOJI = ["🧘", "🌿", "✨", "🙆"];
+const STRETCH_SWAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5H17a3.5 3.5 0 0 1 3.5 3.5"/><path d="m17 20 3.5-3.5L17 13"/><path d="M20.5 16.5H7A3.5 3.5 0 0 1 3.5 13"/></svg>';
+
+const stState = {
+  routine: null,
+  items: [],
+  timeline: [],
+  index: 0,
+  stage: "idle", // "run" | "done"
+  stepEndsAt: 0,
+  stepStartedAt: 0,
+  creditedUntil: 0,
+  paused: false,
+  pausedAt: 0,
+  heldByItem: [],
+  startedAt: null,
+  intervalId: null,
+  shownFigure: "",
+  swapIndex: null,
+};
+
+function getStretchEdits() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS.stretchRoutines) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveStretchItems(routine, items) {
+  const all = getStretchEdits();
+  const mine = { ...(all[state.currentUser] || {}) };
+  if (stretchItemsCustomized(routine, items)) mine[routine.id] = { items };
+  else delete mine[routine.id];
+  all[state.currentUser] = mine;
+  try { localStorage.setItem(LS.stretchRoutines, JSON.stringify(all)); } catch (e) { /* best effort */ }
+}
+
+function stretchSessionsForRoutine(user, routineId) {
+  return (getCachedData().sessions || [])
+    .filter((s) => s.user === user && s.type === "stretch" && s.stretchRoutineId === routineId)
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+}
+
+function openStretchPreview(routineId) {
+  const routine = stretchRoutineById(routineId);
+  if (!routine) return;
+  stState.routine = routine;
+  stState.items = stretchRoutineItems(routine, getStretchEdits()[state.currentUser]?.[routine.id]);
+  renderStretchPreview();
+  guardLeaveWorkout(() => showScreen("screen-stretch-preview"));
+}
+
+function renderStretchPreview() {
+  const { routine, items } = stState;
+  if (!routine) return;
+  const totals = stretchTotals(items);
+  $("stretch-preview-icon").innerHTML = modeIconSvg(`st-${routine.id}`);
+  $("stretch-preview-title").textContent = routine.name;
+  $("stretch-preview-meta").textContent = `~${totals.minutes} min · ${items.length} stretches · ${stretchFormatClock(totals.holdSec)} of holds`;
+  $("stretch-preview-list").innerHTML = items.map((entry, index) => {
+    const stretch = stretchById(entry.stretchId);
+    const preset = routine.items[index];
+    const changedTime = !preset || preset.sec !== entry.sec;
+    return `<div class="st-row">
+      <div class="st-thumb" aria-hidden="true">${stretchFigureSvg(entry.stretchId, { still: true })}</div>
+      <div class="st-row-copy">
+        <div class="st-row-name">${escapeHtml(stretch.name)}</div>
+        <div class="st-row-sub">${escapeHtml(stretch.area)} · <span class="st-row-time${changedTime ? " is-override" : ""}">${escapeHtml(stretchTimeLabel(entry))}</span></div>
+      </div>
+      <div class="st-row-actions">
+        <button type="button" class="stepper-btn" data-st-time="${index}" data-dir="-1" aria-label="Shorter ${escapeHtml(stretch.name)}"${entry.sec <= STRETCH_MIN_SEC ? " disabled" : ""}>−</button>
+        <button type="button" class="stepper-btn" data-st-time="${index}" data-dir="1" aria-label="Longer ${escapeHtml(stretch.name)}"${entry.sec >= STRETCH_MAX_SEC ? " disabled" : ""}>+</button>
+        <button type="button" class="st-swap-btn" data-st-swap="${index}" aria-label="Swap ${escapeHtml(stretch.name)}">${STRETCH_SWAP_ICON}</button>
+      </div>
+    </div>`;
+  }).join("");
+  $("btn-stretch-reset").classList.toggle("hidden", !stretchItemsCustomized(routine, items));
+  const history = stretchSessionsForRoutine(state.currentUser, routine.id);
+  $("stretch-preview-best").innerHTML = history.length
+    ? `Done <b>${history.length}×</b> · last: ${formatDuration((Number(history[0].count) || 0) * 1000)} stretched`
+    : "";
+}
+
+$("stretch-preview-list").addEventListener("click", (e) => {
+  const timeBtn = e.target.closest("[data-st-time]");
+  if (timeBtn) {
+    const index = Number(timeBtn.dataset.stTime);
+    const entry = stState.items[index];
+    if (!entry) return;
+    stState.items = stState.items.map((item, i) => (i === index ? { ...item, sec: stretchStepSec(item.sec, Number(timeBtn.dataset.dir)) } : item));
+    saveStretchItems(stState.routine, stState.items);
+    renderStretchPreview();
+    return;
+  }
+  const swapBtn = e.target.closest("[data-st-swap]");
+  if (swapBtn) openStretchSwap(Number(swapBtn.dataset.stSwap));
+});
+
+function openStretchSwap(index) {
+  const current = stState.items[index];
+  if (!current) return;
+  stState.swapIndex = index;
+  const inRoutine = new Set(stState.items.map((entry) => entry.stretchId));
+  $("stretch-swap-title").textContent = `Swap ${stretchById(current.stretchId).name}`;
+  $("stretch-swap-list").innerHTML = Object.entries(STRETCHES).map(([id, stretch]) => {
+    const isCurrent = id === current.stretchId;
+    const tag = isCurrent ? "Current" : inRoutine.has(id) ? "In routine" : stretch.sides === 2 ? "Both sides" : "";
+    return `<button type="button" class="st-swap-option${isCurrent ? " is-current" : ""}" data-st-pick="${id}"${isCurrent ? " disabled" : ""}>
+      <span class="st-thumb" aria-hidden="true">${stretchFigureSvg(id, { still: true })}</span>
+      <span class="st-row-copy"><span class="st-row-name">${escapeHtml(stretch.name)}</span><span class="st-row-sub" style="display:block">${escapeHtml(stretch.area)}</span></span>
+      <span class="st-swap-tag">${tag}</span>
+    </button>`;
+  }).join("");
+  $("stretch-swap-sheet").classList.remove("hidden");
+}
+
+function closeStretchSwap() {
+  $("stretch-swap-sheet").classList.add("hidden");
+  stState.swapIndex = null;
+}
+
+$("stretch-swap-sheet").addEventListener("click", (e) => {
+  if (e.target.closest("[data-st-close]")) {
+    closeStretchSwap();
+    return;
+  }
+  const pick = e.target.closest("[data-st-pick]");
+  if (!pick || pick.disabled || stState.swapIndex == null) return;
+  const index = stState.swapIndex;
+  stState.items = stState.items.map((item, i) => (i === index ? { ...item, stretchId: pick.dataset.stPick } : item));
+  saveStretchItems(stState.routine, stState.items);
+  closeStretchSwap();
+  renderStretchPreview();
+});
+
+$("btn-stretch-reset").addEventListener("click", () => {
+  if (!stState.routine) return;
+  stState.items = stState.routine.items.map((entry) => ({ ...entry }));
+  saveStretchItems(stState.routine, stState.items);
+  renderStretchPreview();
+});
+$("btn-stretch-preview-back").addEventListener("click", () => showScreen("screen-explore-modes"));
+$("btn-stretch-start").addEventListener("click", startStretch);
+
+async function startStretch() {
+  if (!stState.routine || !stState.items.length) return;
+  if (soundIsEnabled()) unlockVoice();
+  // Wake lock before the first countdown (see CLAUDE.md's startX() ordering
+  // note) — a dimmed screen mid-hold would stall the player.
+  await acquireWakeLock();
+  stState.timeline = stretchTimeline(stState.items);
+  stState.heldByItem = stState.items.map(() => 0);
+  stState.startedAt = new Date();
+  stState.paused = false;
+  stState.stage = "run";
+  stState.shownFigure = "";
+  state.stretchActive = true;
+  stShowStage("run");
+  showScreen("screen-stretch-workout");
+  stEnterStep(0, Date.now());
+  if (!stState.intervalId) stState.intervalId = setInterval(stTick, 200);
+}
+
+function stShowStage(stage) {
+  $("stretch-play-stage").classList.toggle("hidden", stage !== "run");
+  $("stretch-done-stage").classList.toggle("hidden", stage !== "done");
+  $("btn-stretch-quit").classList.toggle("hidden", stage !== "run");
+  if (stage !== "run") stHideClip();
+}
+
+function stStopTimer() {
+  if (stState.intervalId) clearInterval(stState.intervalId);
+  stState.intervalId = null;
+}
+
+// Phase 2: a stretch flagged with `clip` plays its themed video instead of
+// the drawn figure (assets/stretch/<id>-<theme>.mp4, mirrored for side two).
+function stShowDemo(step) {
+  const stretch = stretchById(step.stretchId);
+  const mirror = step.side === "second";
+  const key = `${step.stretchId}:${mirror}`;
+  const clipPanel = $("stretch-demo-clip");
+  const figure = $("stretch-demo-figure");
+  if (stretch.clip) {
+    const video = clipPanel.querySelector("video");
+    const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const src = `assets/stretch/${step.stretchId}-${theme}.mp4`;
+    if (video.getAttribute("src") !== src) video.src = src;
+    clipPanel.classList.toggle("st-mirror", mirror);
+    clipPanel.classList.remove("hidden");
+    figure.classList.add("hidden");
+    if (!stState.paused && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {});
+    stState.shownFigure = key;
+    return;
+  }
+  stHideClip();
+  figure.classList.remove("hidden");
+  if (stState.shownFigure === key) return;
+  stState.shownFigure = key;
+  const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  figure.innerHTML = stretchFigureSvg(step.stretchId, { still, title: stretch.name });
+  figure.classList.toggle("st-mirror", mirror);
+  if (stState.paused) figure.querySelector("svg")?.pauseAnimations?.();
+}
+
+function stHideClip() {
+  const clipPanel = $("stretch-demo-clip");
+  clipPanel.classList.add("hidden");
+  clipPanel.querySelector("video").pause();
+}
+
+function stEnterStep(index, startAt) {
+  stState.index = index;
+  const step = stState.timeline[index];
+  stState.stepStartedAt = startAt;
+  stState.stepEndsAt = startAt + step.sec * 1000;
+  stState.creditedUntil = startAt;
+  const stretch = stretchById(step.stretchId);
+  const itemCount = stState.items.length;
+  const twoSided = stretch.sides === 2;
+  const stage = $("stretch-play-stage");
+  stage.classList.toggle("is-ready", step.kind === "ready");
+  stage.classList.toggle("is-switch", step.kind === "switch");
+  $("stretch-play-position").textContent = `Stretch ${step.itemIndex + 1} of ${itemCount}`;
+  $("stretch-play-name").textContent = stretch.name;
+  $("stretch-play-side").textContent = twoSided ? `Side ${step.side === "second" ? 2 : 1} of 2` : stretch.area;
+  $("stretch-play-cue").textContent = step.kind === "ready" ? "Get into position" : step.kind === "switch" ? "Switch sides" : stretch.cue;
+  const nextEntry = stState.items[step.itemIndex + 1];
+  $("stretch-play-next").textContent = nextEntry ? `Next: ${stretchById(nextEntry.stretchId).name} · ${stretchTimeLabel(nextEntry)}` : "Last stretch";
+  stShowDemo(step);
+  // Speak only for steps entered live, not ones skipped past while the app
+  // was in the background.
+  if (Date.now() - startAt < 1500) {
+    if (step.kind === "ready") speakZen(step.itemIndex === itemCount - 1 && itemCount > 1 ? `Last one. ${stretch.spoken}` : stretch.spoken);
+    else if (step.kind === "switch") speakZen("Switch sides");
+  }
+  stRender();
+}
+
+function stRender() {
+  const step = stState.timeline[stState.index];
+  if (!step) return;
+  const now = stState.paused ? stState.pausedAt : Date.now();
+  const remaining = Math.max(0, (stState.stepEndsAt - now) / 1000);
+  $("stretch-play-timer").textContent = stretchFormatClock(remaining);
+  const progress = Math.min(1, Math.max(0, 1 - remaining / step.sec));
+  $("stretch-ring-fill").style.strokeDashoffset = String(100 - progress * 100);
+}
+
+function stCreditHold(now) {
+  const step = stState.timeline[stState.index];
+  if (!step || step.kind !== "hold") return;
+  const until = Math.min(now, stState.stepEndsAt);
+  if (until > stState.creditedUntil) {
+    stState.heldByItem[step.itemIndex] += (until - stState.creditedUntil) / 1000;
+    stState.creditedUntil = until;
+  }
+}
+
+function stTick() {
+  if (stState.stage !== "run" || stState.paused) return;
+  const now = Date.now();
+  // Catch up step by step (a backgrounded tab can miss several).
+  for (let guard = 0; guard < 200; guard += 1) {
+    stCreditHold(now);
+    if (now < stState.stepEndsAt) break;
+    const step = stState.timeline[stState.index];
+    const live = now - stState.stepEndsAt < 1500;
+    if (step.kind === "hold" && live && soundIsEnabled()) playStretchChime();
+    if (stState.index >= stState.timeline.length - 1) {
+      finishStretch();
+      return;
+    }
+    stEnterStep(stState.index + 1, stState.stepEndsAt);
+  }
+  stRender();
+}
+
+function stSetPaused(paused) {
+  if (stState.stage !== "run" || stState.paused === paused) return;
+  const now = Date.now();
+  if (paused) {
+    stCreditHold(now);
+    stState.pausedAt = now;
+  } else {
+    const shift = now - stState.pausedAt;
+    stState.stepEndsAt += shift;
+    stState.stepStartedAt += shift;
+    stState.creditedUntil = now;
+  }
+  stState.paused = paused;
+  $("stretch-play-stage").classList.toggle("is-paused", paused);
+  $("btn-stretch-pause").setAttribute("aria-label", paused ? "Resume" : "Pause");
+  const svg = $("stretch-demo-figure").querySelector("svg");
+  if (paused) svg?.pauseAnimations?.(); else svg?.unpauseAnimations?.();
+  const video = $("stretch-demo-clip").querySelector("video");
+  if (paused) video.pause(); else if (!$("stretch-demo-clip").classList.contains("hidden")) video.play().catch(() => {});
+  stRender();
+}
+
+// Prev restarts the current stretch, or (if it only just started) goes back
+// one; Next jumps to the next stretch's get-ready, or finishes after the last.
+function stJump(dir) {
+  if (stState.stage !== "run") return;
+  const now = Date.now();
+  if (!stState.paused) stCreditHold(now);
+  const step = stState.timeline[stState.index];
+  let targetItem = step.itemIndex + dir;
+  if (dir < 0) {
+    const itemStart = stState.timeline.findIndex((s) => s.itemIndex === step.itemIndex);
+    const intoItem = stState.index > itemStart || now - stState.stepStartedAt > 3000;
+    if (intoItem) targetItem = step.itemIndex;
+  }
+  if (targetItem >= stState.items.length) {
+    finishStretch();
+    return;
+  }
+  targetItem = Math.max(0, targetItem);
+  const wasPaused = stState.paused;
+  if (wasPaused) stSetPaused(false);
+  stEnterStep(stState.timeline.findIndex((s) => s.itemIndex === targetItem), Date.now());
+}
+
+$("btn-stretch-pause").addEventListener("click", () => stSetPaused(!stState.paused));
+$("btn-stretch-prev").addEventListener("click", () => stJump(-1));
+$("btn-stretch-next").addEventListener("click", () => stJump(1));
+
+function stretchHeldSeconds() {
+  return stState.heldByItem.reduce((sum, sec) => sum + Math.round(sec || 0), 0);
+}
+
+function stopStretchHard() {
+  stStopTimer();
+  releaseWakeLock();
+  state.stretchActive = false;
+  stState.stage = "idle";
+  stState.paused = false;
+  $("stretch-play-stage").classList.remove("is-paused");
+  stShowStage("idle");
+  setChromeMinimized(false);
+}
+
+$("btn-stretch-quit").addEventListener("click", () => {
+  if (!state.stretchActive) return;
+  const held = stretchHeldSeconds();
+  const ok = confirm(held > 0 ? "End stretching now? The time you've held so far will be saved." : "End stretching now? Nothing has been logged yet.");
+  if (!ok) return;
+  if (held > 0) finishStretch();
+  else stopStretchHard();
+});
+
+$("btn-stretch-done-home").addEventListener("click", () => {
+  stShowStage("idle");
+  selectLeaderboardMode("stretches");
+  goToDashboard("mine");
+});
+
+async function finishStretch() {
+  if (stState.stage !== "run") return;
+  if (!stState.paused) stCreditHold(Date.now());
+  stStopTimer();
+  stState.stage = "done";
+  stState.paused = false;
+  $("stretch-play-stage").classList.remove("is-paused");
+  await releaseWakeLock();
+  state.stretchActive = false;
+  setChromeMinimized(false);
+
+  const { routine, items } = stState;
+  const finishedAt = new Date();
+  const built = stretchBuildSession({ routine, items, heldByItem: stState.heldByItem, startedAt: stState.startedAt, finishedAt });
+  stShowStage("done");
+  $("stretch-sync-status").textContent = "";
+  $("stretch-done-total").textContent = stretchFormatClock(built.count);
+  $("stretch-done-meta").textContent = `${routine.name} · ${built.stretchItems.length} of ${items.length} stretches · ${formatDuration(built.stretchDurationSeconds * 1000)} total`;
+  $("stretch-done-table").innerHTML = items.map((entry, i) => {
+    const stretch = stretchById(entry.stretchId);
+    const held = Math.round(stState.heldByItem[i] || 0);
+    const target = entry.sec * (stretch.sides === 2 ? 2 : 1);
+    return `<div class="kb-done-row">
+      <div><div class="kb-done-name">${escapeHtml(stretch.name)}</div><div class="kb-preview-sub">${escapeHtml(stretchTimeLabel(entry))}</div></div>
+      <div class="kb-done-stat">${held ? stretchFormatClock(held) : "—"}</div>
+      <div class="kb-done-delta ${held >= target ? "up" : ""}">${held >= target ? "✓" : held ? "part" : "skip"}</div>
+    </div>`;
+  }).join("");
+  if (built.count <= 0) {
+    $("stretch-done-meta").textContent = "No stretch time logged, so nothing was saved.";
+    return;
+  }
+  const session = {
+    id: uuid(),
+    user: state.currentUser,
+    timestamp: finishedAt.toISOString(),
+    avatar: state.currentAvatar,
+    startedAt: stState.startedAt ? stState.startedAt.toISOString() : undefined,
+    // No location: stretches stay out of Roadtrip, like planks.
+    ...built,
+  };
+  const cached = getCachedData();
+  cached.sessions.push(session);
+  cacheData(cached);
+  state.lastSessionType = "stretch";
+  launchConfetti("stretch-confetti", STRETCH_EMOJI);
+  speakZen(STRETCH_FINISH_LINE);
+  try {
+    await commitSession(session);
+  } catch (e) {
+    enqueueSession(session);
+    $("stretch-sync-status").textContent = "Saved on this device — will sync automatically when back online.";
+  }
+}
+
 // ------------------- Recap -------------------
 
 const RECAP_PALETTE_CLASSES = ["recap-week", "recap-month", "recap-quarter", "recap-year"];
@@ -18621,7 +19080,7 @@ function feedNames(list) {
 function feedBurstTotal(sessions) {
   const s0 = sessions[0];
   const sum = (fn) => sessions.reduce((n, s) => n + (Number(fn(s)) || 0), 0);
-  if (s0.type === "plank" || s0.type === "deadhang") return formatDuration(sum((s) => s.count) * 1000);
+  if (s0.type === "plank" || s0.type === "deadhang" || s0.type === "stretch") return formatDuration(sum((s) => s.count) * 1000);
   if (s0.type === "holland") return `${sum((s) => s.hollandCycles).toFixed(1)} cycles`;
   if (s0.type === "chainofpain") return `${sum((s) => s.chainOfPainCycles).toFixed(1)} cycles`;
   if (s0.type === "kettlebell") return `${formatNumber(sum((s) => s.kettlebellVolumeLbs))} lb`;
@@ -18630,10 +19089,10 @@ function feedBurstTotal(sessions) {
 }
 
 function feedPrValue(item) {
-  return item.exercise === "planks" || item.exercise === "deadhang" ? formatDuration(item.value * 1000) : formatNumber(item.value);
+  return isTimedActivity(item.exercise) ? formatDuration(item.value * 1000) : formatNumber(item.value);
 }
 function feedPrPrevious(item) {
-  return item.exercise === "planks" || item.exercise === "deadhang" ? formatDuration(item.previous * 1000) : formatNumber(item.previous);
+  return isTimedActivity(item.exercise) ? formatDuration(item.previous * 1000) : formatNumber(item.previous);
 }
 
 const FEED_ADD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/><path d="M19 2v6M16 5h6"/></svg>';
@@ -18668,7 +19127,7 @@ function feedTimeLabel(at) {
 }
 
 const FEED_REP_EXERCISES = new Set(["pushups", "squats", "situps", "pullups", "grip"]);
-const FEED_ROUND_WORDS = { holland: "Holland rounds", chainofpain: "Chain of Pain rounds", kettlebell: "kettlebell workouts", planks: "planks", deadhang: "dead hangs" };
+const FEED_ROUND_WORDS = { holland: "Holland rounds", chainofpain: "Chain of Pain rounds", kettlebell: "kettlebell workouts", stretches: "stretch sessions", planks: "planks", deadhang: "dead hangs" };
 
 // One session as a single phrase with its count: "45 pushups · Ladder",
 // "2:10 plank", "Holland · 3.2 cycles".
@@ -18679,6 +19138,7 @@ function feedSessionSummary(s) {
   if (ex === "holland") return `Holland · ${(Number(s.hollandCycles) || 0).toFixed(1)} cycles`;
   if (ex === "chainofpain") return `Chain of Pain · ${(Number(s.chainOfPainCycles) || 0).toFixed(1)} cycles`;
   if (ex === "kettlebell") return `Kettlebell · ${formatNumber(Number(s.kettlebellVolumeLbs) || 0)} lb`;
+  if (ex === "stretches") return `${stretchRoutineById(s.stretchRoutineId)?.name || "Stretches"} · ${formatDuration((Number(s.count) || 0) * 1000)}`;
   if (s.mode === "pulse") return `${formatNumber(Number(s.pulseReps) || 0)} pushups · Pulse`;
   const base = `${formatNumber(Number(s.count) || 0)} ${activityLabel(ex)}`;
   const mode = ex === "pushups" ? sessionModeLabel(s) : "";
@@ -19234,7 +19694,7 @@ async function init() {
   // etc. — see modeShareUrl) jumps straight to that mode's start screen so the
   // recipient can play it themselves, instead of landing on the generic app
   // shell with no idea what was shared.
-  const modeMatch = location.hash.match(/^#mode=([a-z]+)$/);
+  const modeMatch = location.hash.match(/^#mode=([a-z-]+)$/);
   if (modeMatch && state.currentUser && EXPLORE_MODES.some((m) => m.id === modeMatch[1] && m.live)) {
     await openExploreMode(modeMatch[1]);
   }

@@ -19,9 +19,12 @@
 //                          timer-driven preset kettlebell workout with user-confirmed reps, "grip" for a
 //                          hand-gripper set (count = user-confirmed squeezes; gripDurationSeconds/gripLaps/
 //                          gripSuggested/gripTrainer ("ring", absent = spring) stored as one grip_json column, see docs/grip-mode-plan.md);
+//                          "stretch" for a guided Stretches routine (count = seconds actually held;
+//                          stretchRoutineId/stretchDurationSeconds/stretchItems ([{s: stretch id, t: seconds}],
+//                          Σt must equal count) stored as one stretch_json column, see docs/stretch-mode-plan.md);
 //                          mode "chase" also carries chasePeriod/chaseRival/chasePointsNeeded/chaseOvertaken/
 //                          chaseRemaining/chaseFinalLead, stored as one chase_json column (0012_chase.sql);
-//                          count is reps for pushups, pull-ups, squats, and situps, seconds held for planks and dead hangs,
+//                          count is reps for pushups, pull-ups, squats, and situps, seconds held for planks, dead hangs and stretches,
 //                          total raw reps across all three exercises for Holland, squats+pushups for Chain of
 //                          Pain (plank has its own chainOfPainPlankSeconds field instead), seconds held in
 //                          band for Pulse (mode: "pulse" — the actual rep count lives in pulseReps instead);
@@ -976,12 +979,34 @@ export function sanitizeChase(body) {
   };
 }
 
+// Stretches mode (docs/stretch-mode-plan.md): the routine, wall-clock time
+// and seconds held per stretch. Ids are validated by shape so new routines or
+// stretches don't need a Worker redeploy. count (seconds held) must equal Σt.
+const STRETCH_ID_RE = /^[a-z0-9-]{1,40}$/;
+export function sanitizeStretch(body, count) {
+  const routineId = typeof body.stretchRoutineId === "string" && STRETCH_ID_RE.test(body.stretchRoutineId) ? body.stretchRoutineId : null;
+  const duration = Math.floor(Number(body.stretchDurationSeconds));
+  if (!routineId || !Number.isFinite(duration) || duration < 1 || duration > 4 * 3600) return null;
+  if (!Array.isArray(body.stretchItems) || body.stretchItems.length < 1 || body.stretchItems.length > 40) return null;
+  const items = [];
+  let held = 0;
+  for (const raw of body.stretchItems) {
+    const t = Number(raw?.t);
+    if (typeof raw?.s !== "string" || !STRETCH_ID_RE.test(raw.s) || !Number.isInteger(t) || t < 1 || t > 2000) return null;
+    items.push({ s: raw.s, t });
+    held += t;
+  }
+  if (held !== count) return null;
+  return { stretchRoutineId: routineId, stretchDurationSeconds: duration, stretchItems: items };
+}
+
 export function validateSession(body) {
   if (!body || typeof body !== "object") return null;
   const user = String(body.user || "").trim().slice(0, 40);
   const count = Math.floor(Number(body.count));
   if (!user) return null;
-  if (!Number.isFinite(count) || count <= 0 || count > 2000) return null;
+  // Stretches count seconds held, and a long routine can pass 2000 s.
+  if (!Number.isFinite(count) || count <= 0 || count > (body.type === "stretch" ? 4 * 3600 : 2000)) return null;
 
   const id = typeof body.id === "string" && body.id.length > 0 && body.id.length <= 64
     ? body.id
@@ -999,7 +1024,7 @@ export function validateSession(body) {
   if (typeof body.startedAt === "string" && !isNaN(new Date(body.startedAt).getTime())) {
     session.startedAt = body.startedAt;
   }
-  if (body.type === "plank" || body.type === "deadhang" || body.type === "pullup" || body.type === "squat" || body.type === "situp" || body.type === "holland" || body.type === "chainofpain" || body.type === "kettlebell" || body.type === "grip") {
+  if (body.type === "plank" || body.type === "deadhang" || body.type === "pullup" || body.type === "squat" || body.type === "situp" || body.type === "holland" || body.type === "chainofpain" || body.type === "kettlebell" || body.type === "grip" || body.type === "stretch") {
     session.type = body.type;
   }
   // Kettlebell's own fields (see docs/kettlebell-mode-plan.md): the set log is
@@ -1018,6 +1043,11 @@ export function validateSession(body) {
     const grip = sanitizeGrip(body);
     if (!grip) return null;
     Object.assign(session, grip);
+  }
+  if (body.type === "stretch") {
+    const stretch = sanitizeStretch(body, count);
+    if (!stretch) return null;
+    Object.assign(session, stretch);
   }
   // Holland mode's own fields: difficulty catalog + per-exercise component
   // reps that also feed the existing pull-up/pushup/squat aggregations
@@ -1398,6 +1428,14 @@ export function sessionFromRow(row) {
       session.chaseFinalLead = chase.l || 0;
     }
   }
+  if (row.stretch_json != null) {
+    const stretch = parseStoredJson(row.stretch_json, null);
+    if (stretch) {
+      session.stretchRoutineId = stretch.r;
+      session.stretchDurationSeconds = stretch.d;
+      session.stretchItems = stretch.i || [];
+    }
+  }
   if (row.grip_json != null) {
     const grip = parseStoredJson(row.grip_json, null);
     if (grip) {
@@ -1482,6 +1520,13 @@ export async function insertSession(db, session) {
         .bind(JSON.stringify({ d: session.gripDurationSeconds, l: session.gripLaps, e: session.gripSuggested ?? null, t: session.gripTrainer }), session.id)
         .run();
     } catch { /* column not migrated yet */ }
+  }
+  if (session.type === "stretch") {
+    try {
+      await db.prepare("UPDATE sessions SET stretch_json = ? WHERE id = ?")
+        .bind(JSON.stringify({ r: session.stretchRoutineId, d: session.stretchDurationSeconds, i: session.stretchItems }), session.id)
+        .run();
+    } catch { /* column not migrated yet (0013_stretch.sql) */ }
   }
   if (session.mode === "chase" && session.chasePeriod) {
     try {

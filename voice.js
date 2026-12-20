@@ -675,6 +675,36 @@ export function playPulseTick() {
   }
 }
 
+// Soft two-note bell marking the end of a stretch hold (Stretches mode).
+// Same shared AudioContext/route as playZenGong.
+export function playStretchChime() {
+  if (!ctx || !masterGain) return 0;
+  unlockVoice();
+  try {
+    const notes = [[0, 784, 0.16], [0.16, 1047, 0.13]];
+    for (const [offset, frequency, volume] of notes) {
+      const start = ctx.currentTime + 0.01 + offset;
+      const duration = 1.4;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(masterGain);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.05);
+      activeSources.push(oscillator);
+    }
+    scheduleRouteRelease(2500);
+    return 600;
+  } catch (e) {
+    return 0;
+  }
+}
+
 // A short synthesized meditation-gong avoids another network/asset dependency
 // and works offline through the already-unlocked workout AudioContext.
 export function playZenGong() {

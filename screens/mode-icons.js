@@ -47,6 +47,10 @@ export const MODE_ICONS = {
   // Gun Show: flexed arm, biceps up.
   "kb-gun-show": S('<path d="M4 19c4.5 2 11 2 14.5-1 2.5-2.200 2.500-6-.200-7.500-2-1.100-4.200-.500-5.500 1l-1.300-5.500 1.500-.800c.700-1.300 0-2.700-1.500-2.700H9C6.500 5 4 9.500 4 14Z"/><path d="M9.500 14c1-1.800 2.200-2.500 3.300-2.500"/>'),
   "kb-core-ten": S('<path d="M8.5 9.5V8a3.5 3.5 0 0 1 7 0v1.5"/><path d="M7.5 9.5h9c1.6 1.4 2.5 3.5 2.5 5.7 0 2.3-1 4.3-2.6 5.8H7.6C6 19.5 5 17.5 5 15.2c0-2.2.9-4.3 2.5-5.7Z"/><path d="M10 13v5"/><circle cx="13.6" cy="15.5" r="1.6"/>'),
+  // Stretches routines (docs/stretch-mode-plan.md).
+  "st-quick-reset": S('<path d="M13 2 4 14h8l-1 8 9-12h-8l1-8Z"/>'),
+  "st-morning-mobility": S('<path d="M3.5 18h17"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 6.5v3"/><path d="m5.8 9.8 2 2"/><path d="m18.2 9.8-2 2"/><path d="M7.5 21.5h9"/>'),
+  "st-flexibility-builder": S('<circle cx="12" cy="4.8" r="2"/><path d="M12 7.8v6"/><path d="M12 10 7.5 13"/><path d="m12 10 4.5 3"/><path d="M4 19c2.5-3 5.5-4 8-4s5.5 1 8 4"/><path d="M3.5 19h17"/>'),
 };
 
 export function modeIconSvg(id) {
@@ -65,6 +69,8 @@ const TYPE_ICONS = {
   planks: MODE_ICONS.plank,
   circuits: S('<path d="M20 11a8 8 0 0 0-14.9-4"/><path d="M4 3.5V7.5h4"/><path d="M4 13a8 8 0 0 0 14.9 4"/><path d="M20 20.5v-4h-4"/>'),
   kettlebell: S('<path d="M8.5 9.5V8a3.5 3.5 0 0 1 7 0v1.5"/><path d="M7.5 9.5h9c1.6 1.4 2.5 3.5 2.5 5.7 0 2.3-1 4.3-2.6 5.8H7.6C6 19.5 5 17.5 5 15.2c0-2.2.9-4.3 2.5-5.7Z"/>'),
+  // Standing side reach.
+  stretches: S('<circle cx="13.5" cy="4.5" r="2"/><path d="M12 7.5q-2.5 3.5-1.5 7"/><path d="M12.3 8.3 19 4"/><path d="M11.4 9.6 8 13"/><path d="M10.5 14.5 8 21"/><path d="m10.5 14.5 3 6.5"/>'),
 };
 
 export function typeIconSvg(id) {
