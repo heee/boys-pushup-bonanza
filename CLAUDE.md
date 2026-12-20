@@ -4,9 +4,10 @@
   ideas are earmarked in docs/mode-ideas.md for later evaluation — **Tug-of-war is the
   prioritized next build** after Situps. **Dead hang** (docs/deadhang-mode-plan.md) shipped 2026-10-27 ahead of
   that queue; its camera timing still needs on-device threshold tuning.
-- **Stretches mode** phase 1 shipped 2026-12-20 (docs/stretch-mode-plan.md). Clips come later
-  from Henning per docs/stretch-clip-brief.md — wire each in: `node scripts/stretch-stills.js <id>`
-  (list thumbnails), then `clip: true` on its stretch.
+- **Stretches mode** shipped 2026-12-20 with demo clips for all 16 stretches
+  (docs/stretch-mode-plan.md). New/replacement clips per docs/stretch-clip-brief.md — wire each in
+  as the plan's phase 2 notes say (re-encode, `node scripts/stretch-stills.js <id>`, then
+  `clip: "portrait"|"landscape"` on its stretch).
 - **Sign-in / App Store:** plan agreed and parked in docs/sign-in-plan.md (Apple + Google
   sign-in, name claiming, cutover 2026-12-20, then ID migration, per-user visibility, iOS
   wrapper). Waiting on Henning's Apple/Google client IDs; when he says "execute the sign-in

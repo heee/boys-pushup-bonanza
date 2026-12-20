@@ -1,6 +1,6 @@
 # Stretches mode — plan
 
-Status: **phase 1 shipped 2026-12-20** (drawn figures; clips pending). Needs the manual D1 migration `worker/migrations/0013_stretch.sql`. Clip brief: docs/stretch-clip-brief.md.
+Status: **phase 1 shipped 2026-12-20** (drawn figures); **phase 2 shipped 2026-12-20** (all 16 clips wired in). Needs the manual D1 migration `worker/migrations/0013_stretch.sql`. Clip brief: docs/stretch-clip-brief.md.
 
 Guided stretch routines with a looping demo per stretch, modelled on the
 Kettlebell workouts (preset routine → guided player → logged session).
@@ -123,11 +123,15 @@ Two-sided clips show **one side only**; the player mirrors the clip
   Stretch sessions may exceed the usual 2000 count cap (up to 4 h).
 - Drawn figures (phase 1): filled clay-toy bodies in the clip character's
   palette (skin, orange top, darker shorts, dark hair), cropped to each pose.
-- Phase 2, per clip: drop `assets/stretch/<id>-dark.mp4`/`-light.mp4`, run
-  `node scripts/stretch-stills.js <id>` (ffmpeg; writes the list thumbnails to
-  `assets/stretch/stills/<id>-<theme>.webp`), then add `clip: true` to the
-  stretch in `STRETCHES` — the player swaps the drawn figure for the video
-  (mirrored for side two) and lists show the still.
+- Phase 2, per clip: re-encode to `assets/stretch/<id>-dark.mp4`/`-light.mp4`
+  (H.264 High, CRF 24, no audio, faststart, drop the final frame when it
+  repeats the first so the loop doesn't stall), run
+  `node scripts/stretch-stills.js <id>` (ffmpeg; writes list thumbnails cropped
+  to the figure, `assets/stretch/stills/<id>-<theme>.webp`), then set
+  `clip: "portrait"` or `"landscape"` on the stretch in `STRETCHES` — the
+  player swaps the drawn figure for the video in a panel of the clip's shape
+  (mirrored for side two) and lists show the still. The drawn figures stay as
+  the fallback for any stretch without a clip.
 - New voice lines (stretch names, "Switch sides", "Last one", finish line)
   fall back to speechSynthesis until `node scripts/generate-voice.js` runs.
 

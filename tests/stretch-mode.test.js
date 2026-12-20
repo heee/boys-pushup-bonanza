@@ -136,3 +136,16 @@ test("worker validates stretch fields and round-trips stretch_json", async () =>
     sqlite.close();
   }
 });
+
+test("every stretch has its demo clips and list stills on disk", async () => {
+  const { existsSync } = await import("node:fs");
+  const { STRETCHES } = await import("../modes/stretch-routines.js");
+  for (const [id, stretch] of Object.entries(STRETCHES)) {
+    if (!stretch.clip) continue;
+    assert.ok(["portrait", "landscape"].includes(stretch.clip), `${id} clip orientation`);
+    for (const theme of ["dark", "light"]) {
+      assert.ok(existsSync(new URL(`../assets/stretch/${id}-${theme}.mp4`, import.meta.url)), `${id}-${theme}.mp4`);
+      assert.ok(existsSync(new URL(`../assets/stretch/stills/${id}-${theme}.webp`, import.meta.url)), `${id}-${theme}.webp`);
+    }
+  }
+});

@@ -16,23 +16,25 @@ export const STRETCH_MAX_SEC = 120;
 const MAX_ITEMS = 20;
 
 // sides: 2 = two-sided (time is per side, demo mirrored for the second side).
+// clip: orientation of its demo video (assets/stretch/<id>-<theme>.mp4); the
+// player falls back to the drawn figure (modes/stretch-figures.js) without one.
 export const STRETCHES = {
-  "neck-side-tilt": { name: "Neck side tilt", spoken: "Neck side tilt", sides: 2, area: "Neck", cue: "Ear toward shoulder, opposite shoulder down" },
-  "standing-side-reach": { name: "Standing side reach", spoken: "Standing side reach", sides: 2, area: "Lats · side body", cue: "Reach up and over, hips square" },
-  "doorway-chest": { name: "Doorway chest stretch", spoken: "Doorway chest stretch", sides: 2, area: "Chest · front shoulder", cue: "Forearm on the frame, turn the chest away" },
-  "cat-cow": { name: "Cat-cow", spoken: "Cat cow", sides: 1, area: "Spine warm-up", cue: "Slowly arch, then round — move with the breath" },
-  "thread-the-needle": { name: "Thread the needle", spoken: "Thread the needle", sides: 2, area: "Upper back rotation", cue: "Slide the arm under, shoulder to the floor" },
-  "low-lunge-reach": { name: "Low lunge reach", spoken: "Low lunge reach", sides: 2, area: "Hip flexors", cue: "Hips forward, tuck the tail, reach up" },
-  "half-kneeling-hamstring": { name: "Half-kneeling hamstring", spoken: "Half kneeling hamstring", sides: 2, area: "Hamstrings", cue: "Hips back, front leg straight, flat back" },
-  "downward-dog": { name: "Downward Dog", spoken: "Downward dog", sides: 1, area: "Hamstrings · calves · shoulders", cue: "Hips high, heels reach for the floor" },
-  pigeon: { name: "Pigeon", spoken: "Pigeon", sides: 2, area: "Glutes · hip rotators", cue: "Front shin across, back leg long, hips square" },
-  "lying-hamstring": { name: "Lying hamstring stretch", spoken: "Lying hamstring stretch", sides: 2, area: "Hamstrings", cue: "Leg up, hands behind the thigh, back flat" },
-  "lying-quad": { name: "Lying quad stretch", spoken: "Lying quad stretch", sides: 2, area: "Quads · hip flexors", cue: "Heel to glute, knees level, hips forward" },
-  "childs-pose": { name: "Child's Pose", spoken: "Child's pose", sides: 1, area: "Back · lats", cue: "Hips to heels, arms long, breathe into the back" },
-  cobra: { name: "Cobra", spoken: "Cobra", sides: 1, area: "Spine extension · chest", cue: "Hips down, press the chest up, shoulders low" },
-  "lying-figure-four": { name: "Lying figure four", spoken: "Lying figure four", sides: 2, area: "Glutes", cue: "Ankle over knee, pull the legs in" },
-  "lying-spinal-twist": { name: "Lying spinal twist", spoken: "Lying spinal twist", sides: 2, area: "Spine rotation", cue: "Knee across, both shoulders down" },
-  butterfly: { name: "Butterfly", spoken: "Butterfly", sides: 1, area: "Inner thighs", cue: "Soles together, sit tall, knees drop" },
+  "neck-side-tilt": { name: "Neck side tilt", spoken: "Neck side tilt", sides: 2, area: "Neck", cue: "Ear toward shoulder, opposite shoulder down", clip: "portrait" },
+  "standing-side-reach": { name: "Standing side reach", spoken: "Standing side reach", sides: 2, area: "Lats · side body", cue: "Reach up and over, hips square", clip: "portrait" },
+  "doorway-chest": { name: "Doorway chest stretch", spoken: "Doorway chest stretch", sides: 2, area: "Chest · front shoulder", cue: "Forearm on the frame, turn the chest away", clip: "portrait" },
+  "cat-cow": { name: "Cat-cow", spoken: "Cat cow", sides: 1, area: "Spine warm-up", cue: "Slowly arch, then round — move with the breath", clip: "landscape" },
+  "thread-the-needle": { name: "Thread the needle", spoken: "Thread the needle", sides: 2, area: "Upper back rotation", cue: "Slide the arm under, shoulder to the floor", clip: "landscape" },
+  "low-lunge-reach": { name: "Low lunge reach", spoken: "Low lunge reach", sides: 2, area: "Hip flexors", cue: "Hips forward, tuck the tail, reach up", clip: "landscape" },
+  "half-kneeling-hamstring": { name: "Half-kneeling hamstring", spoken: "Half kneeling hamstring", sides: 2, area: "Hamstrings", cue: "Hips back, front leg straight, flat back", clip: "landscape" },
+  "downward-dog": { name: "Downward Dog", spoken: "Downward dog", sides: 1, area: "Hamstrings · calves · shoulders", cue: "Hips high, heels reach for the floor", clip: "landscape" },
+  pigeon: { name: "Pigeon", spoken: "Pigeon", sides: 2, area: "Glutes · hip rotators", cue: "Front shin across, back leg long, hips square", clip: "landscape" },
+  "lying-hamstring": { name: "Lying hamstring stretch", spoken: "Lying hamstring stretch", sides: 2, area: "Hamstrings", cue: "Leg up, hands behind the thigh, back flat", clip: "landscape" },
+  "lying-quad": { name: "Lying quad stretch", spoken: "Lying quad stretch", sides: 2, area: "Quads · hip flexors", cue: "Heel to glute, knees level, hips forward", clip: "landscape" },
+  "childs-pose": { name: "Child's Pose", spoken: "Child's pose", sides: 1, area: "Back · lats", cue: "Hips to heels, arms long, breathe into the back", clip: "landscape" },
+  cobra: { name: "Cobra", spoken: "Cobra", sides: 1, area: "Spine extension · chest", cue: "Hips down, press the chest up, shoulders low", clip: "landscape" },
+  "lying-figure-four": { name: "Lying figure four", spoken: "Lying figure four", sides: 2, area: "Glutes", cue: "Ankle over knee, pull the legs in", clip: "landscape" },
+  "lying-spinal-twist": { name: "Lying spinal twist", spoken: "Lying spinal twist", sides: 2, area: "Spine rotation", cue: "Knee across, both shoulders down", clip: "landscape" },
+  butterfly: { name: "Butterfly", spoken: "Butterfly", sides: 1, area: "Inner thighs", cue: "Soles together, sit tall, knees drop", clip: "landscape" },
 };
 
 export const STRETCH_IDS = Object.keys(STRETCHES);

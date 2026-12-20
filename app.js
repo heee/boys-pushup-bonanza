@@ -18333,15 +18333,16 @@ function stStopTimer() {
   stState.intervalId = null;
 }
 
-// Phase 2: a stretch flagged with `clip` plays its themed video instead of
-// the drawn figure (assets/stretch/<id>-<theme>.mp4, mirrored for side two).
+// A stretch with a `clip` ("portrait" / "landscape") plays its themed video
+// instead of the drawn figure (assets/stretch/<id>-<theme>.mp4, mirrored for
+// side two); the panel takes the clip's shape.
 function stShowDemo(step) {
   const stretch = stretchById(step.stretchId);
   const mirror = step.side === "second";
   const key = `${step.stretchId}:${mirror}`;
   const clipPanel = $("stretch-demo-clip");
   const figure = $("stretch-demo-figure");
-  const aspect = stretchDemoAspect(step.stretchId);
+  const aspect = stretch.clip ? (stretch.clip === "portrait" ? 3 / 4 : 4 / 3) : stretchDemoAspect(step.stretchId);
   $("stretch-demo").classList.toggle("is-portrait", aspect < 1);
   if (stretch.clip) {
     const video = clipPanel.querySelector("video");
