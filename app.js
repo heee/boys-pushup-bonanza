@@ -3591,10 +3591,16 @@ function renderPushupModePicker() {
   current.setAttribute("aria-disabled", String(single));
 }
 
+// Clay icons for the "Choose your type" list (assets/type-icons/<id>-<theme>.png);
+// both themes are in the markup and CSS shows the one matching data-theme.
+function typeClayIconHTML(id) {
+  return ["dark", "light"].map((theme) => `<img class="type-clay-${theme}" src="assets/type-icons/${id}-${theme}.png" alt="" decoding="async">`).join("");
+}
+
 function renderTypePicker() {
   $("type-list").innerHTML = WORKOUT_TYPES.map((type) => `
     <div class="explore-mode-row${type.id === state.homeType ? " selected" : ""}" data-type-id="${type.id}">
-      <div class="explore-mode-icon is-stroke">${typeIconSvg(type.id)}</div>
+      <div class="explore-mode-icon is-clay" aria-hidden="true">${typeClayIconHTML(type.id)}</div>
       <div class="explore-mode-copy">
         <div class="explore-mode-title">${escapeHtml(type.title)}</div>
         <div class="explore-mode-tagline">${escapeHtml(type.tagline)}</div>
@@ -18172,7 +18178,7 @@ const stState = {
 function stretchThumbHTML(id) {
   if (stretchById(id)?.clip) {
     const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-    return `<img src="assets/stretch/stills/${id}-${theme}.webp" alt="" loading="lazy" decoding="async">`;
+    return `<img src="assets/stretch/stills/${id}-${theme}.webp?v=2" alt="" loading="lazy" decoding="async">`;
   }
   return stretchFigureSvg(id, { still: true });
 }

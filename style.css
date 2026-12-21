@@ -6273,8 +6273,8 @@ body:has(#screen-challenge-detail.active) #app {
 .st-preview-list { margin-bottom: 0.5rem; }
 .st-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
 .st-row:last-child { border-bottom: none; }
-.st-thumb { flex-shrink: 0; width: 3.4rem; height: 2.85rem; border-radius: 10px; background: var(--bg-elevated); padding: 0.2rem; box-sizing: border-box; }
-.st-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.st-thumb { flex-shrink: 0; width: 3.4rem; height: 2.85rem; border-radius: 10px; box-sizing: border-box; }
+.st-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .st-row-copy { flex: 1; min-width: 0; }
 .st-row-name { font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
 .st-row-sub { font-size: 0.76rem; color: var(--text-dim); margin-top: 0.12rem; }
@@ -6355,6 +6355,10 @@ body:has(#screen-challenge-detail.active) #app {
 .explore-mode-icon.is-stroke { color: var(--primary); background: none; width: 1.6rem; height: 1.6rem; }
 .explore-mode-icon.is-stroke svg { width: 1.4rem; height: 1.4rem; display: block; }
 .explore-mode-row.disabled .explore-mode-icon.is-stroke { color: var(--text-dim); }
+.explore-mode-icon.is-clay { background: none; width: 2.6rem; height: 2.6rem; }
+.explore-mode-icon.is-clay img { display: block; width: 100%; height: 100%; object-fit: contain; }
+:root[data-theme="light"] .explore-mode-icon .type-clay-dark,
+:root:not([data-theme="light"]) .explore-mode-icon .type-clay-light { display: none; }
 .pmode-icon { display: inline-flex; vertical-align: -0.2em; margin-right: 0.3em; }
 .pmode-icon svg { width: 1.1em; height: 1.1em; }
 

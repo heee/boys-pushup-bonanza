@@ -2,7 +2,7 @@
 // docs/stretch-mode-plan.md, phase 2). For every assets/stretch/<id>-<theme>.mp4
 // it grabs one frame from the middle of the loop (the figure is fully in the
 // stretch there), crops it to the figure (plus a little air) at the list
-// thumbnail's shape, and writes assets/stretch/stills/<id>-<theme>.webp,
+// thumbnail's shape, keys out the background (transparent WebP), and writes assets/stretch/stills/<id>-<theme>.webp,
 // 240 px wide. Then flag the stretch with `clip: "portrait"` / `"landscape"`
 // in modes/stretch-routines.js.
 //
@@ -63,7 +63,9 @@ function fitFilter(box, width, height) {
   const cx = Math.round(Math.min(Math.max(box.x + box.w / 2 - cw / 2, 0), width - cw));
   const cy = Math.round(Math.min(Math.max(box.y + box.h / 2 - ch / 2, 0), height - ch));
   const pad = w > cw || h > ch ? `,pad=${w}:${h}:${Math.floor((w - cw) / 2)}:${Math.floor((h - ch) / 2)}:color=0x${box.color}` : "";
-  return `crop=${cw}:${ch}:${cx}:${cy}${pad}`;
+  // Key out the flat background so the thumbnail sits straight on the page
+  // (its colour is a shade off the app's, which read as a box).
+  return `crop=${cw}:${ch}:${cx}:${cy}${pad},colorkey=0x${box.color}:0.07:0.05,format=yuva420p`;
 }
 
 let made = 0;
