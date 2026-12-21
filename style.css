@@ -6355,10 +6355,21 @@ body:has(#screen-challenge-detail.active) #app {
 .explore-mode-icon.is-stroke { color: var(--primary); background: none; width: 1.6rem; height: 1.6rem; }
 .explore-mode-icon.is-stroke svg { width: 1.4rem; height: 1.4rem; display: block; }
 .explore-mode-row.disabled .explore-mode-icon.is-stroke { color: var(--text-dim); }
+/* Clay workout-type icons (typeIconHTML in screens/mode-icons.js). */
+.type-clay { display: inline-block; width: 1.5rem; height: 1.5rem; vertical-align: middle; flex-shrink: 0; }
+.type-clay img { display: block; width: 100%; height: 100%; object-fit: contain; }
+:root[data-theme="light"] .type-clay .type-clay-dark,
+:root:not([data-theme="light"]) .type-clay .type-clay-light { display: none; }
 .explore-mode-icon.is-clay { background: none; width: 2.6rem; height: 2.6rem; }
-.explore-mode-icon.is-clay img { display: block; width: 100%; height: 100%; object-fit: contain; }
-:root[data-theme="light"] .explore-mode-icon .type-clay-dark,
-:root:not([data-theme="light"]) .explore-mode-icon .type-clay-light { display: none; }
+.explore-mode-icon.is-clay .type-clay { width: 100%; height: 100%; }
+.pmode-icon .type-clay { width: 1.45em; height: 1.45em; }
+.summary-action-icon .type-clay { width: 1.6rem; height: 1.6rem; }
+.games-row-icon .type-clay { width: 2rem; height: 2rem; }
+.challenge-hero-emoji .type-clay { width: 3.6rem; height: 3.6rem; }
+.bingo-cell-emoji .type-clay { display: block; width: 1.7rem; height: 1.7rem; margin: 0 auto; }
+.trophy-card-icon .type-clay { width: 1.9rem; height: 1.9rem; }
+.trophy-unlock-icon .type-clay { width: 2.4rem; height: 2.4rem; }
+.feed-card-icon .type-clay { display: block; width: 100%; height: 100%; }
 .pmode-icon { display: inline-flex; vertical-align: -0.2em; margin-right: 0.3em; }
 .pmode-icon svg { width: 1.1em; height: 1.1em; }
 

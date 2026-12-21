@@ -77,6 +77,19 @@ export function typeIconSvg(id) {
   return TYPE_ICONS[id] || "";
 }
 
+// Clay icons (assets/type-icons/<id>-<theme>.png), used wherever a workout
+// type is shown. Both themes are in the markup; CSS shows the one matching
+// data-theme. Circuit activities (holland, chainofpain) share the Circuits
+// icon; anything unknown falls back to the stroke drawing.
+const CLAY_TYPE_IDS = new Set(["pushups", "squats", "pullups", "deadhang", "grip", "situps", "planks", "circuits", "kettlebell", "stretches"]);
+const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits" };
+export function typeIconHTML(id) {
+  const clayId = CLAY_ALIASES[id] || id;
+  if (!CLAY_TYPE_IDS.has(clayId)) return typeIconSvg(id);
+  const img = (theme) => `<img class="type-clay-${theme}" src="assets/type-icons/${clayId}-${theme}.png" alt="" decoding="async">`;
+  return `<span class="type-clay">${img("dark")}${img("light")}</span>`;
+}
+
 // Stroke-only modifier icons (same grid/weight as the mode icons), keyed by
 // modifier id from screens/modifiers.js. Used in the modifier picker, the
 // Home Modifier selector and the in-session cue; badges/share text keep the

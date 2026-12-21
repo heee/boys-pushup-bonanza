@@ -138,7 +138,7 @@ import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresC
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
 import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=159";
-import { modeIconSvg, modifierIconSvg, typeIconSvg } from "./screens/mode-icons.js?v=10";
+import { modeIconSvg, modifierIconSvg, typeIconHTML } from "./screens/mode-icons.js?v=11";
 import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=6";
 import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=4";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
@@ -2279,7 +2279,7 @@ function showScreen(id) {
   if (id === "screen-session-detail") renderSessionDetail();
   if (id === "screen-summary") {
     // Type/Mode actions show the current selection's own stroke icon.
-    $("summary-type-icon").innerHTML = typeIconSvg(state.homeType);
+    $("summary-type-icon").innerHTML = typeIconHTML(state.homeType);
     $("summary-mode-icon").innerHTML = modeIconSvg(state.homeMode) || modeIconSvg("classic");
     // No mode choice for single-exercise types, so no Mode action either.
     $("btn-summary-different-mode").classList.toggle("hidden", SINGLE_MODE_TYPES.has(state.homeType));
@@ -3574,7 +3574,7 @@ function homeSelectorHTML(caption, value, icon = "") {
 
 function renderPushupModePicker() {
   const type = workoutTypeById(state.homeType);
-  $("home-type-btn").innerHTML = homeSelectorHTML("Type", type.title, typeIconSvg(type.id));
+  $("home-type-btn").innerHTML = homeSelectorHTML("Type", type.title, typeIconHTML(type.id));
   $("home-type-btn").title = type.title;
   const current = $("pmode-mode");
   const single = SINGLE_MODE_TYPES.has(type.id);
@@ -3591,16 +3591,10 @@ function renderPushupModePicker() {
   current.setAttribute("aria-disabled", String(single));
 }
 
-// Clay icons for the "Choose your type" list (assets/type-icons/<id>-<theme>.png);
-// both themes are in the markup and CSS shows the one matching data-theme.
-function typeClayIconHTML(id) {
-  return ["dark", "light"].map((theme) => `<img class="type-clay-${theme}" src="assets/type-icons/${id}-${theme}.png" alt="" decoding="async">`).join("");
-}
-
 function renderTypePicker() {
   $("type-list").innerHTML = WORKOUT_TYPES.map((type) => `
     <div class="explore-mode-row${type.id === state.homeType ? " selected" : ""}" data-type-id="${type.id}">
-      <div class="explore-mode-icon is-clay" aria-hidden="true">${typeClayIconHTML(type.id)}</div>
+      <div class="explore-mode-icon is-clay" aria-hidden="true">${typeIconHTML(type.id)}</div>
       <div class="explore-mode-copy">
         <div class="explore-mode-title">${escapeHtml(type.title)}</div>
         <div class="explore-mode-tagline">${escapeHtml(type.tagline)}</div>
@@ -6071,7 +6065,7 @@ function trophyModelFor(user) {
 
 function trophyIconHTML(icon) {
   if (icon.kind === "mode") return modeIconSvg(icon.id);
-  if (icon.kind === "type") return typeIconSvg(icon.id);
+  if (icon.kind === "type") return typeIconHTML(icon.id);
   return challengeStatIconHTML(icon.id);
 }
 
@@ -9720,7 +9714,7 @@ function buildChallengeCard(c, now) {
 
   return challengeRowEl({
     id: c.id,
-    icon: typeIconSvg(challengeActivity(c)),
+    icon: typeIconHTML(challengeActivity(c)),
     title: c.title,
     meta: challengeRowTiming(status, dateLabel, formatChallengeDates(c, undefined, { includeYear: true }), participants.length),
     onOpen: () => openChallengeDetail(c.id),
@@ -10225,7 +10219,7 @@ function renderChallengeDetail() {
   let html = `
     <div class="challenge-hero" style="background: linear-gradient(135deg, ${c.gradient[0]}, ${c.gradient[1]})">
       <button type="button" class="challenge-hero-share" aria-label="Share challenge"><span class="icon-share" aria-hidden="true"></span></button>
-      <div class="challenge-hero-emoji is-stroke">${typeIconSvg(challengeActivity(c))}</div>
+      <div class="challenge-hero-emoji is-stroke">${typeIconHTML(challengeActivity(c))}</div>
       <div class="challenge-hero-title">${escapeHtml(c.title)}</div>
       <div class="challenge-hero-tagline">${escapeHtml(c.tagline)}</div>
       <div class="challenge-hero-dates">${formatChallengeDates(c)} <span class="challenge-status-chip">${statusLabel}</span></div>
@@ -10588,7 +10582,7 @@ const BINGO_FREE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const BINGO_LOCATION_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 function bingoItemIconSvg(item) {
   if (item.kind === "mode") return modeIconSvg(item.key);
-  if (item.kind === "exercise") return typeIconSvg(item.key);
+  if (item.kind === "exercise") return typeIconHTML(item.key);
   if (item.key === "location") return BINGO_LOCATION_ICON;
   return "";
 }
@@ -19225,7 +19219,7 @@ function feedCardContent(item) {
       };
     }
     case "milestone": return {
-      tone: "flame", kicker: "Milestone", icon: typeIconSvg(item.exercise),
+      tone: "flame", kicker: "Milestone", icon: typeIconHTML(item.exercise),
       headline: `${name(item.user)} crossed ${formatNumber(item.value)} lifetime ${escapeHtml(activityLabel(item.exercise))}`,
     };
     case "streak": return {
