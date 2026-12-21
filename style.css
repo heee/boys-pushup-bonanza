@@ -6362,6 +6362,10 @@ body:has(#screen-challenge-detail.active) #app {
 :root:not([data-theme="light"]) .type-clay .type-clay-light { display: none; }
 .explore-mode-icon.is-clay { background: none; width: 2.6rem; height: 2.6rem; }
 .explore-mode-icon.is-clay .type-clay { width: 100%; height: 100%; }
+.explore-mode-icon:has(.type-clay) { background: none; width: 2.6rem; height: 2.6rem; }
+.explore-mode-icon .type-clay { width: 100%; height: 100%; }
+.screen-title-icon .type-clay { width: 2rem; height: 2rem; }
+.modifier-cue-icon .type-clay { width: 1.7rem; height: 1.7rem; }
 .pmode-icon .type-clay { width: 1.45em; height: 1.45em; }
 .summary-action-icon .type-clay { width: 1.6rem; height: 1.6rem; }
 .games-row-icon .type-clay { width: 2rem; height: 2rem; }

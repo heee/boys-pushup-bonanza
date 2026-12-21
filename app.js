@@ -138,7 +138,7 @@ import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresC
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
 import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=159";
-import { modeIconSvg, modifierIconSvg, typeIconHTML } from "./screens/mode-icons.js?v=11";
+import { modeIconHTML, modifierIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=12";
 import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=6";
 import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=4";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
@@ -2280,7 +2280,7 @@ function showScreen(id) {
   if (id === "screen-summary") {
     // Type/Mode actions show the current selection's own stroke icon.
     $("summary-type-icon").innerHTML = typeIconHTML(state.homeType);
-    $("summary-mode-icon").innerHTML = modeIconSvg(state.homeMode) || modeIconSvg("classic");
+    $("summary-mode-icon").innerHTML = modeIconHTML(state.homeMode) || modeIconHTML("classic");
     // No mode choice for single-exercise types, so no Mode action either.
     $("btn-summary-different-mode").classList.toggle("hidden", SINGLE_MODE_TYPES.has(state.homeType));
   }
@@ -3582,7 +3582,7 @@ function renderPushupModePicker() {
   const compactTitles = { "st-quick-reset": "Quick Reset", "st-morning-mobility": "Morning", "st-flexibility-builder": "Builder", dice: "Dice", wheel: "Wheel", chase: "Chase", poker: "Poker", zen: "Zen", holland: "Holland", cock: "Cock", chainofpain: "Chain" };
   // Single-exercise types (Squats, Planks, ...) have no mode to pick.
   const selectedTitle = single ? "None" : selected ? (compactTitles[selected.id] || selected.title) : "Classic";
-  const icon = !selected || selected.id === "classic" ? "" : modeIconSvg(selected.id);
+  const icon = !selected || selected.id === "classic" ? "" : modeIconHTML(selected.id);
   current.innerHTML = homeSelectorHTML("Mode", selectedTitle, icon);
   current.title = single ? "No modes for this type" : selected?.title || "Classic";
   current.classList.toggle("segment-disabled", single);
@@ -3640,7 +3640,7 @@ function renderModifierSlot() {
   const btn = $("pmode-modifier");
   const list = modifiersForType(state.homeType);
   const picked = list.find((m) => m.id === homeModifierId()) || null;
-  btn.innerHTML = homeSelectorHTML("Modifier", picked ? picked.title : "None", picked ? modifierIconSvg(picked.id) || picked.icon : "");
+  btn.innerHTML = homeSelectorHTML("Modifier", picked ? picked.title : "None", picked ? modifierIconHTML(picked.id) || picked.icon : "");
   btn.classList.toggle("active", !!picked);
   // Types without a modifier list show a locked "None"; Zen strips coaching.
   const disabled = !list.length || (state.homeType === "pushups" && state.pushupMode === "zen");
@@ -3660,7 +3660,7 @@ function renderModifierPicker() {
       : '<span class="explore-mode-chev">›</span>';
     return `
     <div class="explore-mode-row${selected ? " selected" : ""}" data-modifier-id="${m.id}">
-      <div class="explore-mode-icon is-stroke">${modifierIconSvg(m.id) || m.icon}</div>
+      <div class="explore-mode-icon is-stroke">${modifierIconHTML(m.id) || m.icon}</div>
       <div class="explore-mode-copy">
         <div class="explore-mode-title">${escapeHtml(m.title)}</div>
         <div class="explore-mode-tagline">${escapeHtml(m.sub)}</div>
@@ -3737,7 +3737,7 @@ function renderExploreModesScreen(refresh = true) {
     return `
     ${header}
     <div class="explore-mode-row${live ? "" : " disabled"}${selected ? " selected" : ""}" data-explore-mode="${m.id}">
-      <div class="explore-mode-icon is-stroke">${modeIconSvg(m.id) || m.icon}</div>
+      <div class="explore-mode-icon is-stroke">${modeIconHTML(m.id) || m.icon}</div>
       <div class="explore-mode-copy">
         <div class="explore-mode-title">${escapeHtml(m.title)}</div>
         <div class="explore-mode-tagline">${escapeHtml(item.tagline)}</div>
@@ -5803,7 +5803,7 @@ function gamesRowPeopleHTML(namesStr) {
 function towGamesRowHTML(item) {
   if (item.kind === "turn") {
     return `<button type="button" class="games-row${gamesHighlightClass(item)}" data-bell-tow-turn="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("tow")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("tow")}</span>
         <span class="games-row-info"><span class="games-row-title">Your turn · Tug of war · Round ${item.round} of ${item.rounds} · ${escapeHtml(item.trailLabel)}</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
@@ -5811,7 +5811,7 @@ function towGamesRowHTML(item) {
   if (item.kind === "invite") {
     return `
       <div class="games-row">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("tow")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("tow")}</span>
         <span class="games-row-info"><span class="games-row-title">${escapeHtml(item.from)} invited you to Tug of war · ${escapeHtml(item.teamName)} · target ${item.target}</span></span>
         <span class="games-row-actions">
           <button type="button" class="icon-btn" data-bell-tow-view="${item.gameId}" aria-label="View">→</button>
@@ -5821,19 +5821,19 @@ function towGamesRowHTML(item) {
   }
   if (item.kind === "ready") {
     return `<button type="button" class="games-row" data-bell-tow-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("tow")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("tow")}</span>
         <span class="games-row-info"><span class="games-row-title">${escapeHtml(item.opponents)} joined your Open Tug of war — start when ready</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
   }
   if (item.kind === "hosting") {
     return `<button type="button" class="games-row" data-bell-tow-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("tow")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("tow")}</span>
         <span class="games-row-info"><span class="games-row-title">Your Open Tug of war lobby — waiting for players to join</span></span>
       </button>`;
   }
   return `<button type="button" class="games-row${gamesRowWaitingClass(item)}" data-bell-tow-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("tow")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("tow")}</span>
         <span class="games-row-info"><span class="games-row-title">Waiting on ${escapeHtml(item.upNow)} in Tug of war</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
@@ -5843,7 +5843,7 @@ function horseGamesRowHTML(item) {
   {
     if (item.kind === "turn") {
       return `<button type="button" class="games-row${gamesHighlightClass(item)}" data-bell-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info"><span class="games-row-title">Your turn in Horse${item.opponents ? ` vs. ${escapeHtml(item.opponents)}` : " · set the opening bar"}${item.targetLabel ? ` · beat ${escapeHtml(item.targetLabel)}` : ""}</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
@@ -5854,7 +5854,7 @@ function horseGamesRowHTML(item) {
       const others = item.opponents.split(", ").filter((name) => name && name !== item.from).join(", ");
       return `
       <div class="games-row">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info"><span class="games-row-title">${escapeHtml(item.from)} invited you to Horse${others ? ` vs. ${escapeHtml(others)}` : ""}</span></span>
         <span class="games-row-actions">
           <button type="button" class="icon-btn" data-bell-join="${item.gameId}" aria-label="Join">→</button>
@@ -5864,34 +5864,34 @@ function horseGamesRowHTML(item) {
     }
     if (item.kind === "choosing") {
       return `<button type="button" class="games-row${gamesHighlightClass(item)}" data-bell-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info"><span class="games-row-title">Your turn to set the target in Horse${item.opponents ? ` vs. ${escapeHtml(item.opponents)}` : ""}</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
     }
     if (item.kind === "expired") {
       return `<button type="button" class="games-row" data-bell-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("countdown")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("countdown")}</span>
         <span class="games-row-info"><span class="games-row-title">Horse challenge${item.opponents ? ` vs. ${escapeHtml(item.opponents)}` : ""} ended — tally the scores</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
     }
     if (item.kind === "joined") {
       return `<button type="button" class="games-row" data-bell-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info"><span class="games-row-title">${escapeHtml(item.name)} joined your Open Horse game</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
     }
     if (item.kind === "hosting") {
       return `<button type="button" class="games-row" data-bell-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info"><span class="games-row-title">Your Open Horse lobby — waiting for players to join</span></span>
       </button>`;
     }
     const otherWaiting = item.opponents.split(", ").filter((name) => name && name !== item.upNow).join(", ");
     return `<button type="button" class="games-row${gamesRowWaitingClass(item)}" data-bell-view="${item.gameId}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info"><span class="games-row-title">Waiting on ${escapeHtml(item.upNow)}${otherWaiting ? ` (vs. ${escapeHtml(otherWaiting)})` : ""} in Horse</span></span>
         ${gamesRowPeopleHTML(item.opponents)}
       </button>`;
@@ -5936,7 +5936,7 @@ function lobbyRowHTML(item) {
   const where = item.kind === "lobby-public" ? "Public" : (allGroups().find((g) => g.id === item.groupId)?.name || "Group");
   const title = `${escapeHtml(item.host)}'s ${item.mode === "tow" ? "Tug of war" : "Horse"} lobby`;
   return `<button type="button" class="games-row" data-games-lobby="${item.mode}:${escapeHtml(item.gameId)}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg(item.mode === "tow" ? "tow" : "horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML(item.mode === "tow" ? "tow" : "horse")}</span>
         <span class="games-row-info">
           <span class="games-row-title">${title}</span>
           <span class="games-row-subtitle">${escapeHtml(where)} · ${item.count}/${item.max} joined · tap to join</span>
@@ -6003,7 +6003,7 @@ function finishedGameRowHTML(entry) {
       ? `won${opponents ? ` vs. ${escapeHtml(opponents)}` : ""}`
       : `lost to ${escapeHtml((game.winner || []).join(" & ") || "?")}`;
     return `<button type="button" class="games-row" data-games-recent-horse="${game.id}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("horse")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("horse")}</span>
         <span class="games-row-info">
           <span class="games-row-title">Horse<span class="games-recent-result"> · ${resultText}</span></span>
           <span class="games-row-subtitle">${timeLabel}</span>
@@ -6018,7 +6018,7 @@ function finishedGameRowHTML(entry) {
     ? "voided"
     : `${game.winner === side ? "won" : "lost"} ${game.scores[side]}-${game.scores[side === "a" ? "b" : "a"]}`;
   return `<button type="button" class="games-row" data-games-recent-tow="${game.id}">
-        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconSvg("tow")}</span>
+        <span class="games-row-icon is-stroke" aria-hidden="true">${modeIconHTML("tow")}</span>
         <span class="games-row-info">
           <span class="games-row-title">Tug of war<span class="games-recent-result"> · ${resultText}</span></span>
           <span class="games-row-subtitle">${timeLabel}</span>
@@ -6064,7 +6064,7 @@ function trophyModelFor(user) {
 }
 
 function trophyIconHTML(icon) {
-  if (icon.kind === "mode") return modeIconSvg(icon.id);
+  if (icon.kind === "mode") return modeIconHTML(icon.id);
   if (icon.kind === "type") return typeIconHTML(icon.id);
   return challengeStatIconHTML(icon.id);
 }
@@ -10581,7 +10581,7 @@ const BINGO_GRID_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 const BINGO_FREE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg>';
 const BINGO_LOCATION_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 function bingoItemIconSvg(item) {
-  if (item.kind === "mode") return modeIconSvg(item.key);
+  if (item.kind === "mode") return modeIconHTML(item.key);
   if (item.kind === "exercise") return typeIconHTML(item.key);
   if (item.key === "location") return BINGO_LOCATION_ICON;
   return "";
@@ -10770,7 +10770,7 @@ function buildPokerCollectionCard(cycle, now) {
 
   return challengeRowEl({
     id: cycle.id,
-    icon: modeIconSvg("poker"),
+    icon: modeIconHTML("poker"),
     title: "Royal Flush Rush",
     meta: challengeRowTiming(status, dateLabel, dateRange, participants.length),
     onOpen: () => openPokerCollectionDetail(cycle.id),
@@ -10862,7 +10862,7 @@ function renderPokerCollectionDetail() {
   let html = `
     <div class="challenge-hero" style="background: linear-gradient(135deg, #2e6b4a, #f2c94c)">
       <button type="button" class="challenge-hero-share" aria-label="Share challenge"><span class="icon-share" aria-hidden="true"></span></button>
-      <div class="challenge-hero-emoji is-stroke">${modeIconSvg("poker")}</div>
+      <div class="challenge-hero-emoji is-stroke">${modeIconHTML("poker")}</div>
       <div class="challenge-hero-title">Royal Flush Rush</div>
       <div class="challenge-hero-tagline">Collect all ${POKER_SET_SIZE} winning hands, Pair to Straight Flush, in Poker mode before the cycle ends. A Royal Flush is a bonus that wins ties. Tap a hand to go chase it.</div>
       <div class="challenge-hero-dates">${dateRange} <span class="challenge-status-chip">${statusLabel}</span></div>
@@ -12811,7 +12811,7 @@ async function setupWorkoutModeState() {
   const modifierPicked = state.resolvedModifier ? MODIFIERS.find((m) => m.id === state.resolvedModifier) : null;
   $("modifier-cue").classList.toggle("hidden", !modifierPicked);
   if (modifierPicked) {
-    $("modifier-cue-icon").innerHTML = modifierIconSvg(modifierPicked.id) || escapeHtml(modifierPicked.icon);
+    $("modifier-cue-icon").innerHTML = modifierIconHTML(modifierPicked.id) || escapeHtml(modifierPicked.icon);
     $("modifier-cue-label").textContent = modifierPicked.cueLabel;
     $("modifier-cue-sub").textContent = modifierPicked.cueSub;
   }
@@ -14369,7 +14369,7 @@ function renderTypeModifierCue(prefix, modifierId) {
   const picked = modifierId ? findModifier(modifierId) : null;
   $(`${prefix}-modifier-cue`).classList.toggle("hidden", !picked);
   if (!picked) return;
-  $(`${prefix}-modifier-cue-icon`).innerHTML = modifierIconSvg(picked.id) || escapeHtml(picked.icon);
+  $(`${prefix}-modifier-cue-icon`).innerHTML = modifierIconHTML(picked.id) || escapeHtml(picked.icon);
   $(`${prefix}-modifier-cue-label`).textContent = picked.cueLabel;
   $(`${prefix}-modifier-cue-sub`).textContent = picked.cueSub;
 }
@@ -17656,7 +17656,7 @@ function openKettlebellPreview(workoutId) {
 function renderKettlebellPreview() {
   const workout = kbState.workout;
   if (!workout) return;
-  $("kettlebell-preview-icon").innerHTML = modeIconSvg(`kb-${workout.id}`);
+  $("kettlebell-preview-icon").innerHTML = modeIconHTML(`kb-${workout.id}`);
   $("kettlebell-preview-title").textContent = workout.name;
   const usesBell = workout.exercises.some((entry) => !kettlebellExercise(entry.exerciseId).bodyweight);
   $("kettlebell-base-weight").classList.toggle("hidden", !usesBell);
@@ -18214,7 +18214,7 @@ function renderStretchPreview() {
   const { routine, items } = stState;
   if (!routine) return;
   const totals = stretchTotals(items);
-  $("stretch-preview-icon").innerHTML = modeIconSvg(`st-${routine.id}`);
+  $("stretch-preview-icon").innerHTML = modeIconHTML(`st-${routine.id}`);
   $("stretch-preview-title").textContent = routine.name;
   $("stretch-preview-meta").textContent = `~${totals.minutes} min · ${items.length} stretches · ${stretchFormatClock(totals.holdSec)} of holds`;
   $("stretch-preview-list").innerHTML = items.map((entry, index) => {
@@ -19207,13 +19207,13 @@ function feedCardContent(item) {
       stat: feedPrValue(item), sub: `prev ${feedPrPrevious(item)}`,
     };
     case "cock": return {
-      tone: "flame", kicker: "Cock Mode", icon: modeIconSvg("cock"),
+      tone: "flame", kicker: "Cock Mode", icon: modeIconHTML("cock"),
       headline: `${name(item.user)} beat Cock Mode`, stat: formatNumber(item.session.count), sub: "pushups",
     };
     case "chase": {
       const period = { day: "daily", week: "weekly", month: "monthly", quarter: "quarterly", year: "yearly" }[item.period] || "";
       return {
-        tone: "flame", kicker: "Chase", icon: modeIconSvg("chase"),
+        tone: "flame", kicker: "Chase", icon: modeIconHTML("chase"),
         headline: `${name(item.user)} passed ${item.rival ? name(item.rival) : "the leader"}${period ? ` for the ${period} lead` : ""}`,
         stat: formatNumber(item.session.count), sub: `pushups${item.lead ? ` · +${formatNumber(item.lead)}` : ""}`,
       };
@@ -19244,12 +19244,12 @@ function feedCardContent(item) {
     case "horse": {
       const others = item.players.filter((p) => !item.winners.includes(p));
       return {
-        tone: "primary", kicker: "Horse", icon: modeIconSvg("horse"),
+        tone: "primary", kicker: "Horse", icon: modeIconHTML("horse"),
         headline: `${names(item.winners)} won Horse${others.length ? ` vs ${escapeHtml(feedNames(others))}` : ""}`,
       };
     }
     case "tow": return {
-      tone: "primary", kicker: "Tug of war", icon: modeIconSvg("tow"),
+      tone: "primary", kicker: "Tug of war", icon: modeIconHTML("tow"),
       headline: `<b>${escapeHtml(item.winTeam?.name || "Team")}</b> won Tug of war`,
       stat: `${formatNumber(item.score[0])}–${formatNumber(item.score[1])}`,
       sub: `${escapeHtml(feedNames(item.winTeam?.players || []))} over ${escapeHtml(item.loseTeam?.name || "the other team")}`,

@@ -83,11 +83,35 @@ export function typeIconSvg(id) {
 // icon; anything unknown falls back to the stroke drawing.
 const CLAY_TYPE_IDS = new Set(["pushups", "squats", "pullups", "deadhang", "grip", "situps", "planks", "circuits", "kettlebell", "stretches"]);
 const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits" };
+const clayHTML = (src) => {
+  const img = (theme) => `<img class="type-clay-${theme}" src="${src(theme)}" alt="" decoding="async">`;
+  return `<span class="type-clay">${img("dark")}${img("light")}</span>`;
+};
 export function typeIconHTML(id) {
   const clayId = CLAY_ALIASES[id] || id;
   if (!CLAY_TYPE_IDS.has(clayId)) return typeIconSvg(id);
-  const img = (theme) => `<img class="type-clay-${theme}" src="assets/type-icons/${clayId}-${theme}.png" alt="" decoding="async">`;
-  return `<span class="type-clay">${img("dark")}${img("light")}</span>`;
+  return clayHTML((theme) => `assets/type-icons/${clayId}-${theme}.png`);
+}
+
+// Clay mode icons (assets/mode-icons/<id>-<theme>.webp). Single-exercise
+// modes show their workout type's clay icon; anything else unknown returns
+// "" so callers keep their emoji fallback.
+const CLAY_MODE_IDS = new Set([
+  "classic", "countdown", "cards", "dice", "ladder", "chase", "poker", "wheel", "sharpshooter", "pyramid", "pulse", "cock", "zen", "horse", "tow",
+  "gripring", "holland", "chainofpain",
+  "kb-five-alive", "kb-throne-room", "kb-core-ten", "kb-iron-grip", "kb-windmill", "kb-gun-show",
+  "st-quick-reset", "st-morning-mobility", "st-flexibility-builder",
+]);
+const MODE_TYPE_ICON = { plank: "planks", squat: "squats", pullup: "pullups", deadhang: "deadhang", situp: "situps", grip: "grip" };
+export function modeIconHTML(id) {
+  if (CLAY_MODE_IDS.has(id)) return clayHTML((theme) => `assets/mode-icons/${id}-${theme}.webp`);
+  if (MODE_TYPE_ICON[id]) return typeIconHTML(MODE_TYPE_ICON[id]);
+  return "";
+}
+
+const CLAY_MODIFIER_IDS = new Set(["standard", "wide", "close", "diamond", "staggered", "archer", "incline", "decline", "random"]);
+export function modifierIconHTML(id) {
+  return CLAY_MODIFIER_IDS.has(id) ? clayHTML((theme) => `assets/mode-icons/mod-${id}-${theme}.webp`) : "";
 }
 
 // Stroke-only modifier icons (same grid/weight as the mode icons), keyed by
