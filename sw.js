@@ -1,7 +1,7 @@
 // Minimal app-shell cache so the PWA opens instantly and installs cleanly.
 // Never intercepts the GitHub API. The MediaPipe runtime/models are the one
 // cross-origin exception — see TRACKER_CACHE.
-const CACHE_NAME = "bpb-shell-v607";
+const CACHE_NAME = "bpb-shell-v608";
 
 // Pinned MediaPipe runtime + models (~15 MB). The URLs are version-pinned
 // and never change, so they're served cache-first from their own cache,
@@ -16,7 +16,7 @@ const SHELL_FILES = [
   "./",
   "./index.html",
   "./style.css?v=386",
-  "./app.js?v=410",
+  "./app.js?v=412",
   "./ghost-effect.js",
   "./assets/sounds/boo-laugh.mp3",
   "./wheel-mode.js?v=4",
@@ -26,8 +26,8 @@ const SHELL_FILES = [
   "./modes/chain-of-pain.js",
   "./modes/kettlebell.js",
   "./modes/kettlebell-workouts.js",
-  "./modes/stretch-routines.js",
-  "./modes/stretch-figures.js",
+  "./modes/stretch-routines.js?v=2",
+  "./modes/stretch-figures.js?v=2",
   "./modes/pulse.js",
   "./modes/cock.js",
   "./modes/grip.js?v=2",
@@ -104,8 +104,11 @@ const OPTIONAL_FILES = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(SHELL_FILES).then(() =>
-        Promise.all(OPTIONAL_FILES.map((f) => cache.add(f).catch(() => {})))
+      // cache: "reload" skips the browser's HTTP cache: GitHub Pages marks
+      // files fresh for 10 minutes, so a plain fetch here could bake the
+      // previous deploy's copy of an unversioned module into the new cache.
+      cache.addAll(SHELL_FILES.map((f) => new Request(f, { cache: "reload" }))).then(() =>
+        Promise.all(OPTIONAL_FILES.map((f) => cache.add(new Request(f, { cache: "reload" })).catch(() => {})))
       )
     ).then(() => self.skipWaiting())
   );

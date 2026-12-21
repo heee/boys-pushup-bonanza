@@ -231,8 +231,8 @@ import {
   stretchTimeLabel,
   stretchTimeline,
   stretchTotals,
-} from "./modes/stretch-routines.js";
-import { stretchDemoAspect, stretchFigureSvg } from "./modes/stretch-figures.js";
+} from "./modes/stretch-routines.js?v=2";
+import { stretchDemoAspect, stretchFigureSvg } from "./modes/stretch-figures.js?v=2";
 import { deriveSitupThresholds, estimateSitupRange, situpCalibrationValid, situpFrameRatio, situpSwing, SITUP_MIN_SWING } from "./modes/situp.js";
 import {
   PULSE_BAND_WIDTHS,
