@@ -7783,16 +7783,26 @@ function activitiesWithSessionsInPeriod() {
     return filterByMode(pool, mode).some((s) => sessionTimestamp(s) >= periodStartTime);
   });
 }
-function cycleLeaderboardActivity(direction) {
-  // Pushups (the default board) and the current exercise always stay in the
-  // cycle — otherwise a period whose only sessions are e.g. kettlebell leaves
-  // the arrows/swipe stepping from kettlebell back to kettlebell, with no way
-  // back to the normal board.
+// Exercises the ‹ › arrows step through: those with a session in the
+// selected period, plus whichever one is showing (so it always has an index
+// to step from, even after the period changes under it).
+function chartActivityCycle() {
   const available = new Set(activitiesWithSessionsInPeriod());
-  const cycle = CHART_ACTIVITY_CYCLE.filter((a) => a === "pushups" || a === state.activityType || available.has(a));
+  return CHART_ACTIVITY_CYCLE.filter((a) => a === state.activityType || available.has(a));
+}
+function cycleLeaderboardActivity(direction) {
+  const cycle = chartActivityCycle();
+  if (cycle.length < 2) return;
   const fromIndex = Math.max(0, cycle.indexOf(state.activityType));
   const next = cycle[(fromIndex + direction + cycle.length) % cycle.length];
   selectLeaderboardMode(next === "pushups" ? "all" : next);
+}
+// Nothing else to flip to → hide the arrows (visibility keeps the title centered).
+function updateChartActivityArrows() {
+  const hide = chartActivityCycle().length < 2;
+  document.querySelectorAll(".chart-activity-arrow[data-activity-nav]").forEach((btn) => {
+    btn.style.visibility = hide ? "hidden" : "";
+  });
 }
 document.querySelectorAll(".chart-activity-arrow[data-activity-nav]").forEach((btn) => {
   btn.addEventListener("click", () => cycleLeaderboardActivity(Number(btn.dataset.activityNav)));
@@ -8053,6 +8063,7 @@ function renderWeekChart(sessions, chartElId, trendElId, isPlank, isHolland = fa
   // Header names the exercise being charted (the ‹ › arrows cycle it); the
   // highlighted bar itself shows which period is selected.
   if (headerElId) $(headerElId).textContent = chartActivityTitle();
+  updateChartActivityArrows();
 
   return buckets;
 }
