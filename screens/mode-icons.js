@@ -109,7 +109,20 @@ export function modeIconHTML(id) {
   return "";
 }
 
-const CLAY_MODIFIER_IDS = new Set(["standard", "wide", "close", "diamond", "staggered", "archer", "incline", "decline", "random"]);
+const CLAY_MODIFIER_IDS = new Set([
+  "standard", "wide", "close", "diamond", "staggered", "archer", "incline", "decline", "random",
+  "plank-standard", "plank-high", "plank-side", "plank-rkc", "plank-longlever", "plank-taps",
+  "crunch-standard", "crunch-crossbody", "crunch-pause", "crunch-weighted",
+  "pullup-overhand", "pullup-chinup", "pullup-neutral", "pullup-lsit", "pullup-weighted",
+  "squat-standard", "squat-sumo", "squat-narrow", "squat-pause", "squat-jump",
+  "deadhang-passive", "deadhang-active", "deadhang-mixed", "deadhang-towel",
+]);
+// Trophy "feats" / Challenges stat icons, keyed by the trophy icon's stat id.
+const CLAY_TROPHY_STATS = new Set(["award", "flame", "hash", "layers", "pin", "target"]);
+export function trophyStatIconHTML(id) {
+  return CLAY_TROPHY_STATS.has(id) ? clayHTML((theme) => `assets/mode-icons/stat-${id}-${theme}.webp`) : "";
+}
+
 export function modifierIconHTML(id) {
   return CLAY_MODIFIER_IDS.has(id) ? clayHTML((theme) => `assets/mode-icons/mod-${id}-${theme}.webp`) : "";
 }

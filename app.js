@@ -138,7 +138,7 @@ import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresC
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
 import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=159";
-import { modeIconHTML, modifierIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=12";
+import { modeIconHTML, modifierIconHTML, trophyStatIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=13";
 import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=6";
 import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=4";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
@@ -3582,7 +3582,7 @@ function renderPushupModePicker() {
   const compactTitles = { "st-quick-reset": "Quick Reset", "st-morning-mobility": "Morning", "st-flexibility-builder": "Builder", dice: "Dice", wheel: "Wheel", chase: "Chase", poker: "Poker", zen: "Zen", holland: "Holland", cock: "Cock", chainofpain: "Chain" };
   // Single-exercise types (Squats, Planks, ...) have no mode to pick.
   const selectedTitle = single ? "None" : selected ? (compactTitles[selected.id] || selected.title) : "Classic";
-  const icon = !selected || selected.id === "classic" ? "" : modeIconHTML(selected.id);
+  const icon = single ? "" : modeIconHTML(selected?.id || "classic");
   current.innerHTML = homeSelectorHTML("Mode", selectedTitle, icon);
   current.title = single ? "No modes for this type" : selected?.title || "Classic";
   current.classList.toggle("segment-disabled", single);
@@ -6066,7 +6066,7 @@ function trophyModelFor(user) {
 function trophyIconHTML(icon) {
   if (icon.kind === "mode") return modeIconHTML(icon.id);
   if (icon.kind === "type") return typeIconHTML(icon.id);
-  return challengeStatIconHTML(icon.id);
+  return trophyStatIconHTML(icon.id) || challengeStatIconHTML(icon.id);
 }
 
 function formatTrophyDate(t) {
