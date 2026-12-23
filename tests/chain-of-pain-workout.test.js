@@ -35,7 +35,7 @@ function workout() {
     state: { chainOfPainDuration: "30s" },
     setInterval: (fn) => { timers.set(++nextTimer, fn); return nextTimer; },
     clearInterval: (id) => timers.delete(id),
-    speak: (line) => spoken.push(line), pickFrom: (lines) => lines[0],
+    speak: (line) => spoken.push(line), countdownBeep: () => {}, pickFrom: (lines) => lines[0],
     soundIsEnabled: () => false, formatDuration: (ms) => `${ms / 1000}s`,
     squatHipY: (landmarks) => landmarks.hipY, squatBodyBBox: () => null,
     cheerProbability: () => 1, REP_SPEECH_MIN_GAP_MS: 0,

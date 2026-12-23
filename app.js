@@ -99,14 +99,14 @@ import {
   playZenGong,
   playPulseTick,
   playStretchChime,
-  playStretchCountdownBeep,
+  playCountdownBeep,
   playSharpshooterHit,
   setVoicePreset,
   speakCalm,
   speakClips,
   speakFallback,
   unlockVoice,
-} from "./voice.js?v=158";
+} from "./voice.js?v=159";
 import { buildChasePlan, chaseProgress, crossedLeadMilestone } from "./chase.js";
 import { buildLadderMarkers, buildLadderRivals, groupLadderMarkers, ladderMarkerMilestones, shouldCompactLadderRivals } from "./ladder-rivals.js?v=3";
 import { WHEEL_SEGMENTS, displaySegments, resolveWheelSpin, numberRangeMidpoint } from "./wheel-mode.js?v=4";
@@ -14794,10 +14794,13 @@ async function startDeadhang() {
   setDeadhangStatus("GET ON THE BAR");
   let remaining = DEADHANG_COUNTDOWN_SECONDS;
   $("deadhang-timer").textContent = String(remaining);
+  const beepKey = Date.now();
+  countdownBeep(deadhangState, `${beepKey}:${remaining}`);
   deadhangState.countdownId = setInterval(() => {
     remaining -= 1;
     if (remaining > 0) {
       $("deadhang-timer").textContent = String(remaining);
+      countdownBeep(deadhangState, `${beepKey}:${remaining}`);
       return;
     }
     clearInterval(deadhangState.countdownId);
@@ -15021,11 +15024,14 @@ async function startGrip() {
   gripPlayClip();
   let remaining = GRIP_COUNTDOWN_SECONDS;
   $("grip-timer").textContent = String(remaining);
+  const beepKey = Date.now();
+  countdownBeep(gripState, `${beepKey}:${remaining}`);
   speak(String(remaining));
   gripState.countdownId = setInterval(() => {
     remaining -= 1;
     if (remaining > 0) {
       $("grip-timer").textContent = String(remaining);
+      countdownBeep(gripState, `${beepKey}:${remaining}`);
       speak(String(remaining));
       return;
     }
@@ -16925,6 +16931,7 @@ function tickChainOfPain() {
     if (seconds !== chainOfPainState.setupSeconds) {
       chainOfPainState.setupSeconds = seconds;
       $("chainofpain-setup-countdown").textContent = String(seconds);
+      if (seconds > 0 && seconds <= 3) countdownBeep(chainOfPainState, `setup:${chainOfPainState.setupStartedAt}:${seconds}`);
       if (seconds > 0) speak(numberToWords(seconds));
       else { stopChainOfPainTicker(); beginChainOfPainWarmup(); speak(CHAINOFPAIN_GO_LINE); }
     }
@@ -16934,6 +16941,8 @@ function tickChainOfPain() {
     const elapsed = now - chainOfPainState.segmentStartedAt;
     const remainingMs = chainOfPainSegmentDurationMs(chainOfPainState.rules) - elapsed;
     $("chainofpain-timer").textContent = chainOfPainCountdown(remainingMs);
+    const segmentLeft = Math.ceil(remainingMs / 1000);
+    if (segmentLeft >= 1 && segmentLeft <= 3) countdownBeep(chainOfPainState, `segment:${chainOfPainState.segmentStartedAt}:${segmentLeft}`);
     if (chainOfPainCurrentExercise(chainOfPainState.rules) === "plank") {
       const cueIndex = chainOfPainPlankCueIndex(chainOfPainSegmentDurationMs(chainOfPainState.rules), elapsed);
       if (cueIndex > chainOfPainState.plankCueIndex) {
@@ -16952,6 +16961,8 @@ function tickChainOfPain() {
     const elapsed = now - chainOfPainState.restStartedAt;
     const remainingMs = chainOfPainRestDurationMs() - elapsed;
     $("chainofpain-rest-countdown").textContent = formatChainOfPainCountdown(remainingMs);
+    const restLeft = Math.ceil(remainingMs / 1000);
+    if (restLeft >= 1 && restLeft <= 3) countdownBeep(chainOfPainState, `rest:${chainOfPainState.restStartedAt}:${restLeft}`);
     if (chainOfPainRestExpired(chainOfPainState.rules, elapsed)) chainOfPainReadyForNextSegment();
   }
 }
@@ -18011,6 +18022,7 @@ function kbTick() {
   }
   if (remainingSec === kbState.lastCueSecond) return;
   kbState.lastCueSecond = remainingSec;
+  if (remainingSec >= 1 && remainingSec <= 3 && kbState.stageSeconds > 3) countdownBeep(kbState, `${kbState.stage}:${kbState.stageStartedAt}:${remainingSec}`);
   if (kbState.stage === "active") {
     const set = kbState.sets[kbState.index];
     if (set.perSide && !kbState.switchCued && now - kbState.stageStartedAt >= kbState.stageSeconds * 500) {
@@ -18390,7 +18402,6 @@ function stEnterStep(index, startAt) {
   stState.stepStartedAt = startAt;
   stState.stepEndsAt = startAt + step.sec * 1000;
   stState.creditedUntil = startAt;
-  stState.lastBeepSecond = null;
   const stretch = stretchById(step.stretchId);
   const itemCount = stState.items.length;
   const twoSided = stretch.sides === 2;
@@ -18431,6 +18442,15 @@ function stCreditHold(now) {
   }
 }
 
+// Beep once per second for the last 3 seconds of a countdown. `key` names the
+// countdown instance + second, so each beep plays once even though ticks
+// run several times a second.
+function countdownBeep(owner, key) {
+  if (owner.lastBeepKey === key) return;
+  owner.lastBeepKey = key;
+  if (soundIsEnabled()) playCountdownBeep();
+}
+
 function stTick() {
   if (stState.stage !== "run" || stState.paused) return;
   const now = Date.now();
@@ -18447,13 +18467,10 @@ function stTick() {
     }
     stEnterStep(stState.index + 1, stState.stepEndsAt);
   }
-  // Beep at 3, 2, 1 seconds left on a hold (the chime marks 0).
+  // Beep at 3, 2, 1 seconds left on every step (a hold's chime marks 0).
   const step = stState.timeline[stState.index];
   const secondsLeft = Math.ceil((stState.stepEndsAt - now) / 1000);
-  if (step?.kind === "hold" && secondsLeft >= 1 && secondsLeft <= 3 && secondsLeft !== stState.lastBeepSecond) {
-    stState.lastBeepSecond = secondsLeft;
-    if (step.sec > 3 && soundIsEnabled()) playStretchCountdownBeep();
-  }
+  if (step && step.sec > 3 && secondsLeft >= 1 && secondsLeft <= 3) countdownBeep(stState, `${stState.index}:${stState.stepStartedAt}:${secondsLeft}`);
   stRender();
 }
 

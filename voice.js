@@ -675,10 +675,10 @@ export function playPulseTick() {
   }
 }
 
-// Short beep for the last 3 seconds of a stretch hold (Stretches mode), so the
-// end is audible without watching the screen. Lower and softer than the
-// end-of-hold chime that follows it.
-export function playStretchCountdownBeep() {
+// Short beep for the last 3 seconds of any countdown (stretch holds,
+// kettlebell sets/rests, Chain of Pain, dead hang/grip start), so the end is
+// audible without watching the screen.
+export function playCountdownBeep() {
   if (!ctx || !masterGain) return 0;
   unlockVoice();
   try {
