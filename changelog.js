@@ -3,6 +3,7 @@
 // not every fix or version bump. Add a new entry at the top when shipping one.
 
 export const CHANGELOG = [
+  { date: "2026-12-23", text: "Choose male or female figures for all workout icons in Settings → Appearance" },
   { date: "2026-12-20", text: "Stretches now show a video demo for every stretch" },
   { date: "2026-12-20", text: "Added Stretches: guided Quick Reset, Morning Mobility and Flexibility Builder routines with a demo for every stretch — tweak times or swap stretches, and your minutes count on the Board" },
   { date: "2026-12-12", text: "Added Gun Show kettlebell workout" },

@@ -139,14 +139,14 @@ import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresC
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
 import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=159";
-import { modeIconHTML, modifierIconHTML, trophyStatIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=13";
+import { figureIconSrc, modeIconHTML, modifierIconHTML, setIconFigures, trophyStatIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=14";
 import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=6";
 import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=4";
 import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
 import { orderedUserNames, renameCachedIdentity, userSelectionModel, visibleUserSessions } from "./screens/users.js";
 import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=18";
 import { ladderRungRows, workoutHeroModel, workoutHudModel } from "./workout-modes.js?v=155";
-import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=19";
+import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=20";
 import { applyTurn, chooseHorseTarget, createHorseGame, currentTurnPlayer, HORSE_TIME_LIMITS, horsePlayerRows, horseTargetLabel, isTimeUp } from "./horse.js";
 import { horseChoiceCopy, horseInviteUrl, horseSummaryRows, horseSummaryStats, horseTargetWasLowered, horseTurnHeroCopy, horseWordChips, openHorseJoinModel } from "./screens/horse.js";
 import { randomHorseWord } from "./horse-words.js";
@@ -388,6 +388,7 @@ const jsonStorage = createJsonStorage(localStorage);
 
 const LS = {
   theme: "bpb-theme",
+  figures: "bpb-figures",
   modePickerView: "bpb-mode-picker-view",
   gripTrainer: "bpb-grip-trainer",
   lastUser: "bpb-last-user",
@@ -843,6 +844,30 @@ function applyTheme(theme) {
     setCardFace($("card-face-back"), state.currentCard);
     renderCardPile();
   }
+}
+
+// Male/female clay figures. Future renders pick it up via mode-icons.js;
+// icons already on screen are re-pointed in place.
+function applyFigures(figures) {
+  setIconFigures(figures);
+  document.querySelectorAll("#figures-select .segment").forEach((s) => {
+    s.classList.toggle("active", s.dataset.figures === figures);
+  });
+  document.querySelectorAll(".type-clay img").forEach((img) => {
+    const src = img.getAttribute("src");
+    const next = figureIconSrc(src);
+    if (next !== src) img.setAttribute("src", next);
+  });
+}
+
+function initFigures() {
+  applyFigures(localStorage.getItem(LS.figures) || "male");
+  $("figures-select").addEventListener("click", (e) => {
+    const btn = e.target.closest(".segment");
+    if (!btn) return;
+    localStorage.setItem(LS.figures, btn.dataset.figures);
+    applyFigures(btn.dataset.figures);
+  });
 }
 
 function initTheme() {
@@ -19672,6 +19697,7 @@ function preloadCommonVoice() {
 
 async function init() {
   initTheme();
+  initFigures();
   lockPortraitOrientation();
   initVoice().then((ok) => { if (ok) preloadCommonVoice(); });
   showScreen(state.currentUser ? "screen-workout" : "screen-user");

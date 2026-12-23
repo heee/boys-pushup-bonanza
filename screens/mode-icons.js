@@ -83,8 +83,18 @@ export function typeIconSvg(id) {
 // icon; anything unknown falls back to the stroke drawing.
 const CLAY_TYPE_IDS = new Set(["pushups", "squats", "pullups", "deadhang", "grip", "situps", "planks", "circuits", "kettlebell", "stretches"]);
 const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits" };
+// Figures setting (Settings → Appearance): "female" swaps every clay icon for
+// its female counterpart in assets/<folder>/female/ (same filenames).
+let iconFigures = "male";
+export function setIconFigures(figures) {
+  iconFigures = figures === "female" ? "female" : "male";
+}
+export function figureIconSrc(src) {
+  const male = src.replace("/female/", "/");
+  return iconFigures === "female" ? male.replace(/^(assets\/(?:type|mode)-icons)\//, "$1/female/") : male;
+}
 const clayHTML = (src) => {
-  const img = (theme) => `<img class="type-clay-${theme}" src="${src(theme)}" alt="" decoding="async">`;
+  const img = (theme) => `<img class="type-clay-${theme}" src="${figureIconSrc(src(theme))}" alt="" decoding="async">`;
   return `<span class="type-clay">${img("dark")}${img("light")}</span>`;
 };
 export function typeIconHTML(id) {
