@@ -675,6 +675,34 @@ export function playPulseTick() {
   }
 }
 
+// Short beep for the last 3 seconds of a stretch hold (Stretches mode), so the
+// end is audible without watching the screen. Lower and softer than the
+// end-of-hold chime that follows it.
+export function playStretchCountdownBeep() {
+  if (!ctx || !masterGain) return 0;
+  unlockVoice();
+  try {
+    const start = ctx.currentTime + 0.005;
+    const duration = 0.14;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(660, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.2, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.02);
+    activeSources.push(oscillator);
+    scheduleRouteRelease(1500);
+    return Math.round(duration * 1000);
+  } catch (e) {
+    return 0;
+  }
+}
+
 // Soft two-note bell marking the end of a stretch hold (Stretches mode).
 // Same shared AudioContext/route as playZenGong.
 export function playStretchChime() {

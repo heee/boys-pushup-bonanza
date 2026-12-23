@@ -99,13 +99,14 @@ import {
   playZenGong,
   playPulseTick,
   playStretchChime,
+  playStretchCountdownBeep,
   playSharpshooterHit,
   setVoicePreset,
   speakCalm,
   speakClips,
   speakFallback,
   unlockVoice,
-} from "./voice.js?v=157";
+} from "./voice.js?v=158";
 import { buildChasePlan, chaseProgress, crossedLeadMilestone } from "./chase.js";
 import { buildLadderMarkers, buildLadderRivals, groupLadderMarkers, ladderMarkerMilestones, shouldCompactLadderRivals } from "./ladder-rivals.js?v=3";
 import { WHEEL_SEGMENTS, displaySegments, resolveWheelSpin, numberRangeMidpoint } from "./wheel-mode.js?v=4";
@@ -18389,6 +18390,7 @@ function stEnterStep(index, startAt) {
   stState.stepStartedAt = startAt;
   stState.stepEndsAt = startAt + step.sec * 1000;
   stState.creditedUntil = startAt;
+  stState.lastBeepSecond = null;
   const stretch = stretchById(step.stretchId);
   const itemCount = stState.items.length;
   const twoSided = stretch.sides === 2;
@@ -18444,6 +18446,13 @@ function stTick() {
       return;
     }
     stEnterStep(stState.index + 1, stState.stepEndsAt);
+  }
+  // Beep at 3, 2, 1 seconds left on a hold (the chime marks 0).
+  const step = stState.timeline[stState.index];
+  const secondsLeft = Math.ceil((stState.stepEndsAt - now) / 1000);
+  if (step?.kind === "hold" && secondsLeft >= 1 && secondsLeft <= 3 && secondsLeft !== stState.lastBeepSecond) {
+    stState.lastBeepSecond = secondsLeft;
+    if (step.sec > 3 && soundIsEnabled()) playStretchCountdownBeep();
   }
   stRender();
 }
