@@ -8,8 +8,7 @@
   (docs/stretch-mode-plan.md). New/replacement clips per docs/stretch-clip-brief.md — wire each in
   as the plan's phase 2 notes say (re-encode, `node scripts/stretch-stills.js <id>`, then
   `clip: "portrait"|"landscape"` on its stretch).
-- **Dips** shipped 2026-12-27 (docs/dip-mode-plan.md): camera thresholds need on-device tuning,
-  and clay icons are pending from Henning (swap steps in that doc).
+- **Dips** shipped 2026-12-27 (docs/dip-mode-plan.md): camera thresholds need on-device tuning.
 - **Sign-in / App Store:** plan agreed and parked in docs/sign-in-plan.md (Apple + Google
   sign-in, name claiming, cutover 2026-12-20, then ID migration, per-user visibility, iOS
   wrapper). Waiting on Henning's Apple/Google client IDs; when he says "execute the sign-in

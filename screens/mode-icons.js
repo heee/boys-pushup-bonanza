@@ -81,9 +81,8 @@ export function typeIconSvg(id) {
 // type is shown. Both themes are in the markup; CSS shows the one matching
 // data-theme. Circuit activities (holland, chainofpain) share the Circuits
 // icon; anything unknown falls back to the stroke drawing.
-const CLAY_TYPE_IDS = new Set(["pushups", "squats", "pullups", "deadhang", "grip", "situps", "planks", "circuits", "kettlebell", "stretches"]);
-// dips borrows the pull-up figure until its own clay icon is delivered.
-const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits", dips: "pullups" };
+const CLAY_TYPE_IDS = new Set(["pushups", "squats", "pullups", "dips", "deadhang", "grip", "situps", "planks", "circuits", "kettlebell", "stretches"]);
+const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits" };
 // Figures setting (Settings → Appearance): "female" swaps every clay icon for
 // its female counterpart in assets/<folder>/female/ (same filenames).
 let iconFigures = "male";
@@ -125,6 +124,7 @@ const CLAY_MODIFIER_IDS = new Set([
   "plank-standard", "plank-high", "plank-side", "plank-rkc", "plank-longlever", "plank-taps",
   "crunch-standard", "crunch-crossbody", "crunch-pause", "crunch-weighted",
   "pullup-overhand", "pullup-chinup", "pullup-neutral", "pullup-lsit", "pullup-weighted",
+  "dip-chest-lean", "dip-upright", "dip-weighted", "dip-negative", "dip-pause",
   "squat-standard", "squat-sumo", "squat-narrow", "squat-pause", "squat-jump",
   "deadhang-passive", "deadhang-active", "deadhang-mixed", "deadhang-towel",
 ]);

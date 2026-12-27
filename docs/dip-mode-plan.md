@@ -25,12 +25,7 @@ Shipped 2026-12-27. Parallel-bar dips (built around a double dip bar), chest-foc
 ## Open
 - **On-device threshold tuning:** the 100°/155° gates and the 0.35/0.7 range split are
   untested on a real bar, the same as dead hang was.
-- **Clay icons:** Dips uses the pull-up figure, and its modifiers use emoji, until Henning's
-  icons arrive (prompts emailed 2026-12-27): `dips`, `dip-chest-lean`, `dip-upright`,
-  `dip-weighted`, `dip-negative`, `dip-pause`, each male/female and dark/light. To wire
-  them in: add `dips` to `CLAY_TYPE_IDS`, drop the `dips: "pullups"` alias, add the `dip-*`
-  ids to `CLAY_MODIFIER_IDS` (screens/mode-icons.js), and put the files in
-  `assets/{type,mode}-icons[/female]/`.
+- **Clay icons:** delivered and wired in 2026-12-28 (type and 5 modifiers, male/female, dark/light).
 - **Voice:** the new lines in `voice-lines.js` use speechSynthesis until
   `node scripts/generate-voice.js` is run.
 - **Not included yet:** challenges, Chain of Pain, Holland.
