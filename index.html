@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="Bonanza">
 <link rel="icon" href="icons/icon-192.png">
 
-<link rel="stylesheet" href="style.css?v=394">
+<link rel="stylesheet" href="style.css?v=395">
 <script>
   // Apply saved theme before first paint to avoid a flash of the wrong theme.
   try {
@@ -1013,6 +1013,57 @@
       </div>
     </section>
 
+    <!-- ============ SCREEN: DIPS WORKOUT ============ -->
+    <section id="screen-dip-workout" class="screen">
+      <div id="dip-confetti" class="confetti" aria-hidden="true"></div>
+      <div id="dip-idle" class="workout-idle">
+        <p class="workout-eyebrow">Boys Bonanza</p>
+        <p class="workout-hello"><span id="dip-avatar" class="avatar-circle"></span>
+          Ready for dips, <span id="dip-username">Friend</span><span class="tight-q">?</span></p>
+        <p class="workout-instructions">Prop the phone 2–3 m to your side at about bar height, so it sees your shoulder, elbow and hand. Start at the top with straight arms.</p>
+        <button id="btn-dip-start" class="btn btn-giant btn-primary">START</button>
+        <p class="workout-hint">Your first full reps calibrate the tracker and still count toward the set.</p>
+      </div>
+      <div id="dip-in-progress" class="workout-active hidden">
+        <div id="dip-ghost-transition" class="ghost-transition" aria-hidden="true"></div>
+        <div class="camera-wrap">
+          <video id="dip-camera-video" playsinline muted autoplay></video>
+          <div id="dip-pose-box" class="face-box hidden"></div>
+        </div>
+        <div id="dip-status-banner" class="status-banner hidden" role="status" aria-live="assertive">PAUSED — get your upper body in frame</div>
+        <div id="dip-cal-stage" class="squat-cal-stage hidden">
+          <h2 class="squat-cal-title">Get your range</h2>
+          <p class="workout-instructions">Do a full dip: straight arms, lower until your elbows reach about 90°, then press back up. It will count.</p>
+          <p id="dip-cal-error" class="settings-status err hidden"></p>
+          <button id="btn-dip-manual" type="button" class="btn btn-secondary btn-small-wide">Count manually instead</button>
+        </div>
+        <div id="dip-count-stage" class="rep-count-wrap hidden">
+          <div id="dip-rep-count" class="rep-count">0</div>
+          <div class="rep-label">DIPS</div>
+          <div id="dip-phase-indicator" class="squat-phase-indicator">STRAIGHT ARMS</div>
+          <div id="dip-manual-adjust" class="dip-manual-adjust">
+            <button id="btn-dip-minus" type="button" class="dip-adjust-btn" aria-label="One fewer dip">−</button>
+            <button id="btn-dip-plus" type="button" class="dip-adjust-btn" aria-label="One more dip">+</button>
+          </div>
+          <div id="dip-thermometer-wrap" class="thermometer-wrap hidden">
+            <div class="thermometer-track thermometer-track-notched">
+              <div id="dip-thermometer-fill" class="thermometer-fill"></div>
+            </div>
+          </div>
+          <div id="dip-highscore-message" class="highscore-message personal-best-chase"></div>
+        </div>
+        <button id="btn-dip-cancel" type="button" class="btn btn-secondary btn-small-wide">Cancel</button>
+        <div id="dip-modifier-cue" class="modifier-cue modifier-cue-inline hidden">
+          <span id="dip-modifier-cue-icon" class="modifier-cue-icon" aria-hidden="true"></span>
+          <span class="modifier-cue-body">
+            <span id="dip-modifier-cue-label" class="modifier-cue-label"></span>
+            <span id="dip-modifier-cue-sub" class="modifier-cue-sub"></span>
+          </span>
+        </div>
+        <button id="btn-dip-stop" class="btn btn-giant btn-complete hidden">STOP</button>
+      </div>
+    </section>
+
     <!-- ============ SCREEN: DEAD HANG ============ -->
     <section id="screen-deadhang-workout" class="screen">
       <div id="deadhang-confetti" class="confetti" aria-hidden="true"></div>
@@ -1578,6 +1629,7 @@
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="pulse"><span>Pulse</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="cock"><span>Cock</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="pullups"><span>Pull-ups</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
+            <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="dips"><span>Dips</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="deadhang"><span>Dead hang</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="grip"><span>Grip</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-leaderboard-mode="squats"><span>Squats</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
@@ -1972,6 +2024,7 @@
             <button type="button" class="leaderboard-mode-option selected" role="option" aria-selected="true" data-mysessions-mode="all"><span>All</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-mysessions-mode="pushups"><span>Pushups</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-mysessions-mode="pullups"><span>Pull-ups</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
+            <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-mysessions-mode="dips"><span>Dips</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-mysessions-mode="deadhang"><span>Dead hang</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-mysessions-mode="grip"><span>Grip</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
             <button type="button" class="leaderboard-mode-option" role="option" aria-selected="false" data-mysessions-mode="situps"><span>Crunches</span><span class="leaderboard-mode-check" aria-hidden="true">✓</span></button>
@@ -2338,6 +2391,13 @@
             <input type="checkbox" class="goal-type-switch" data-goal-type-toggle="pullups" aria-label="Track a Pull-ups goal">
             <span class="settings-category-chevron" aria-hidden="true">›</span>
           </div>
+          <div class="settings-category-row goal-type-row" data-goal-type="dips">
+            <span class="settings-category-icon settings-category-icon-goals" aria-hidden="true">🤸</span>
+            <span class="settings-category-title">Dips</span>
+            <span id="goal-value-dips" class="settings-category-value"></span>
+            <input type="checkbox" class="goal-type-switch" data-goal-type-toggle="dips" aria-label="Track a Dips goal">
+            <span class="settings-category-chevron" aria-hidden="true">›</span>
+          </div>
           <div class="settings-category-row goal-type-row" data-goal-type="situps">
             <span class="settings-category-icon settings-category-icon-goals" aria-hidden="true">🙇</span>
             <span class="settings-category-title">Crunches</span>
@@ -2544,6 +2604,6 @@
 <div id="poker-hand-toast" class="glass-toast hidden" role="status" aria-live="polite"></div>
 <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-<script type="module" src="app.js?v=421"></script>
+<script type="module" src="app.js?v=422"></script>
 </body>
 </html>

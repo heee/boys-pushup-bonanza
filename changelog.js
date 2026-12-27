@@ -3,6 +3,7 @@
 // not every fix or version bump. Add a new entry at the top when shipping one.
 
 export const CHANGELOG = [
+  { date: "2026-12-27", text: "Added Dips: camera-counted dips on parallel bars (phone to your side), with chest lean, upright, weighted, slow negative and pause variations — or count manually" },
   { date: "2026-12-23", text: "Choose male or female figures for all workout icons in Settings → Appearance" },
   { date: "2026-12-20", text: "Stretches now show a video demo for every stretch" },
   { date: "2026-12-20", text: "Added Stretches: guided Quick Reset, Morning Mobility and Flexibility Builder routines with a demo for every stretch — tweak times or swap stretches, and your minutes count on the Board" },

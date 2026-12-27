@@ -2,8 +2,8 @@
 // the Home feed's items from data /data already returns, plus reaction
 // helpers. Every item id is stable across rebuilds: it's the key reactions
 // are stored under.
-import { expandHollandProjections, periodStart } from "./stats.js?v=3";
-import { streakSeries } from "./screens/trophies.js?v=3";
+import { expandHollandProjections, periodStart } from "./stats.js?v=4";
+import { streakSeries } from "./screens/trophies.js?v=4";
 
 export const FEED_REACTIONS = Object.freeze(["💪", "🔥", "😂", "👑", "😤", "👏", "💀", "🫡", "🐐", "🤡", "😮"]);
 export const BURST_GAP_MS = 2 * 60 * 60 * 1000;
@@ -12,11 +12,11 @@ export const STREAK_MILESTONES = Object.freeze([7, 30, 50, 100, 365]);
 
 // Same buckets as app.js sessionActivity().
 export function feedExercise(s) {
-  const byType = { plank: "planks", deadhang: "deadhang", grip: "grip", pullup: "pullups", squat: "squats", situp: "situps", holland: "holland", chainofpain: "chainofpain", kettlebell: "kettlebell", stretch: "stretches" };
+  const byType = { plank: "planks", deadhang: "deadhang", grip: "grip", pullup: "pullups", dip: "dips", squat: "squats", situp: "situps", holland: "holland", chainofpain: "chainofpain", kettlebell: "kettlebell", stretch: "stretches" };
   return byType[s.type] || "pushups";
 }
 
-const PR_EXERCISES = new Set(["pushups", "squats", "situps", "pullups", "planks", "deadhang", "grip"]);
+const PR_EXERCISES = new Set(["pushups", "squats", "situps", "pullups", "dips", "planks", "deadhang", "grip"]);
 const prEligible = (s) => PR_EXERCISES.has(feedExercise(s)) && s.mode !== "pulse" && !s.chainOfPainSourceId && !s.hollandSourceId;
 const pushupReps = (s) => (s.mode === "pulse" ? Number(s.pulseReps) || 0 : Number(s.count) || 0);
 const MILESTONE_POOLS = {
@@ -24,6 +24,7 @@ const MILESTONE_POOLS = {
   squats: (s) => s.type === "squat",
   situps: (s) => s.type === "situp",
   pullups: (s) => s.type === "pullup",
+  dips: (s) => s.type === "dip",
   grip: (s) => s.type === "grip",
 };
 

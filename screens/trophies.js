@@ -2,8 +2,8 @@
 // sessions/games already synced. Every card reduces to a time series of a
 // non-decreasing value; a tier unlocks at the first point that reaches its
 // threshold, which also gives us the unlock date for free.
-import { expandHollandProjections } from "../stats.js?v=3";
-import { usageByMode } from "./explore-modes.js?v=159";
+import { expandHollandProjections } from "../stats.js?v=4";
+import { usageByMode } from "./explore-modes.js?v=160";
 
 export const TROPHY_TIERS = Object.freeze([
   { id: "bronze", label: "Bronze" },
@@ -121,6 +121,7 @@ export function trophyCards({ totalModes = 20 } = {}) {
     { id: "squats", section: "volume", title: "Squats", icon: { kind: "type", id: "squats" }, unit: "reps", thresholds: [100, 1000, 5000, 25000, 100000], series: (c) => cumulative(c.pool.filter(ofType("squat")), c.ts, (s) => s.count) },
     { id: "situps", section: "volume", title: "Situps", icon: { kind: "type", id: "situps" }, unit: "reps", thresholds: [100, 1000, 5000, 25000, 100000], series: (c) => cumulative(c.pool.filter(ofType("situp")), c.ts, (s) => s.count) },
     { id: "pullups", section: "volume", title: "Pull-ups", icon: { kind: "type", id: "pullups" }, unit: "reps", thresholds: [50, 250, 1000, 5000, 20000], series: (c) => cumulative(c.pool.filter(ofType("pullup")), c.ts, (s) => s.count) },
+    { id: "dips", section: "volume", title: "Dips", icon: { kind: "type", id: "dips" }, unit: "reps", thresholds: [50, 250, 1000, 5000, 20000], series: (c) => cumulative(c.pool.filter(ofType("dip")), c.ts, (s) => s.count) },
     { id: "plank", section: "volume", title: "Plank", icon: { kind: "type", id: "planks" }, format: "time", thresholds: [600, 3600, 18000, 72000, 180000], series: (c) => cumulative(c.pool.filter(ofType("plank")), c.ts, (s) => s.count) },
     { id: "deadhang", section: "volume", title: "Dead hang", icon: { kind: "type", id: "deadhang" }, format: "time", thresholds: [300, 1800, 7200, 36000, 90000], series: (c) => cumulative(c.pool.filter(ofType("deadhang")), c.ts, (s) => s.count) },
     { id: "grip", section: "volume", title: "Grip", icon: { kind: "type", id: "grip" }, unit: "squeezes", thresholds: [100, 1000, 5000, 25000, 100000], series: (c) => cumulative(c.pool.filter(ofType("grip")), c.ts, (s) => s.count) },

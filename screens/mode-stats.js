@@ -110,6 +110,11 @@ const SPECS = {
     { id: "totalReps", label: "Total pull-ups", format: "integer", qualifier: "total", value: (s) => s.length ? sum(s, (x) => Number(x.count) || 0) : null },
     { id: "avgReps", label: "Avg pull-ups / set", format: "decimal", qualifier: "group avg", value: (s) => s.length ? average(s.map((x) => Number(x.count) || 0)) : null },
   ],
+  dips: [
+    { id: "sets", label: "Dip sets", format: "integer", qualifier: "total", value: (s) => s.length },
+    { id: "totalReps", label: "Total dips", format: "integer", qualifier: "total", value: (s) => s.length ? sum(s, (x) => Number(x.count) || 0) : null },
+    { id: "avgReps", label: "Avg dips / set", format: "decimal", qualifier: "group avg", value: (s) => s.length ? average(s.map((x) => Number(x.count) || 0)) : null },
+  ],
   squats: [
     { id: "sets", label: "Squat sets", format: "integer", qualifier: "total", value: (s) => s.length },
     { id: "totalReps", label: "Total squats", format: "integer", qualifier: "total", value: (s) => s.length ? sum(s, (x) => Number(x.count) || 0) : null },
@@ -264,7 +269,7 @@ export function modesUsedStat(sessions) {
 // modesUsedStat. Callers pass the full period-filtered session list (not
 // the mode-filtered one) for this.
 export function exerciseTypesUsedStat(sessions) {
-  const typeIdOf = (s) => (s.type === "plank" ? "planks" : s.type === "deadhang" ? "deadhang" : s.type === "grip" ? "grip" : s.type === "pullup" ? "pullups" : s.type === "squat" ? "squats" : s.type === "situp" ? "situps" : s.type === "holland" ? "holland" : s.type === "chainofpain" ? "chainofpain" : s.type === "kettlebell" ? "kettlebell" : s.type === "stretch" ? "stretches" : "pushups");
+  const typeIdOf = (s) => (s.type === "plank" ? "planks" : s.type === "deadhang" ? "deadhang" : s.type === "grip" ? "grip" : s.type === "pullup" ? "pullups" : s.type === "dip" ? "dips" : s.type === "squat" ? "squats" : s.type === "situp" ? "situps" : s.type === "holland" ? "holland" : s.type === "chainofpain" ? "chainofpain" : s.type === "kettlebell" ? "kettlebell" : s.type === "stretch" ? "stretches" : "pushups");
   const allTypes = new Set();
   const byUser = new Map();
   for (const s of sessions) {

@@ -1048,6 +1048,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
    vertically centered beside it — text and name visibly split apart. Block
    layout lets it wrap as one normal paragraph instead. */
 #screen-pullup-workout .workout-hello,
+#screen-dip-workout .workout-hello,
 #screen-holland-workout .workout-hello,
 #screen-chainofpain-workout .workout-hello {
   display: block;
@@ -1219,9 +1220,11 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
    modes use left this screen top-heavy with a dead lower half. */
 #screen-squat-workout .workout-active,
 #screen-pullup-workout .workout-active,
+#screen-dip-workout .workout-active,
 #screen-situp-workout .workout-active { justify-content: center; }
 #screen-squat-workout .camera-wrap,
 #screen-pullup-workout .camera-wrap,
+#screen-dip-workout .camera-wrap,
 #screen-situp-workout .camera-wrap {
   width: min(80vw, 24rem);
   height: min(46dvh, 30rem);
@@ -1229,6 +1232,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 }
 #squat-camera-video,
 #pullup-camera-video,
+#dip-camera-video,
 #holland-camera-video,
 #situp-camera-video {
   width: 100%;
@@ -1239,6 +1243,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
    snapping when counting starts. */
 #squat-camera-video,
 #pullup-camera-video,
+#dip-camera-video,
 #holland-camera-video,
 #chainofpain-camera-video { transition: transform 0.6s ease; }
 
@@ -1353,7 +1358,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .squat-phase-indicator.is-down { background: var(--primary); color: #fff; }
 
 #squat-in-progress .btn-small-wide,
-#pullup-in-progress .btn-small-wide { max-width: 14rem; margin-top: 0.5rem; }
+#pullup-in-progress .btn-small-wide, #dip-in-progress .btn-small-wide { max-width: 14rem; margin-top: 0.5rem; }
 
 .rep-label {
   font-size: 1.1rem;
@@ -1476,6 +1481,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 #plank-active,
 #squat-in-progress,
 #pullup-in-progress,
+#dip-in-progress,
 #situp-in-progress { position: relative; }
 .ghost-transition {
   position: absolute;
@@ -4794,6 +4800,7 @@ body:has(#screen-challenge-detail.active) #app {
 .progression-target-band span { position: absolute; right: 0.2rem; top: 0.12rem; font-size: 0.52rem; font-weight: 700; color: var(--success); }
 .progression-reps { background: var(--primary); }
 .progression-pullup { background: #ef5350; }
+.progression-dip { background: #ab47bc; }
 .progression-pushup { background: #4b8bf4; }
 .progression-squat { background: #f2a93b; }
 .progression-plank { background: #35b8a0; }
@@ -6897,3 +6904,12 @@ body:has(#screen-challenge-detail.active) #app {
 .metric-sheet-row:has(+ .metric-sheet-row.is-me),
 .feed-row.is-fresh,
 .feed-row:has(+ .feed-row.is-fresh) { border-bottom-color: transparent; border-top-color: transparent; }
+
+/* Dips: manual fallback — nudge the camera's count, or count by hand. */
+.dip-manual-adjust { display: flex; justify-content: center; gap: 1.2rem; margin-top: 0.6rem; }
+.dip-adjust-btn {
+  width: 3rem; height: 3rem; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+  font-size: 1.5rem; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.dip-adjust-btn:active { transform: scale(0.94); }

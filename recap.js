@@ -34,6 +34,7 @@ export const RECAP_EXERCISES = [
   { key: "situp", filterMode: "situps", label: "Crunches", unit: "reps" },
   { key: "squat", filterMode: "squats", label: "Squats", unit: "reps" },
   { key: "pullup", filterMode: "pullups", label: "Pull-ups", unit: "reps" },
+  { key: "dip", filterMode: "dips", label: "Dips", unit: "reps" },
   { key: "plank", filterMode: "planks", label: "Planks", unit: "seconds" },
   { key: "holland", filterMode: "holland", label: "Holland", unit: "cycles" },
 ];

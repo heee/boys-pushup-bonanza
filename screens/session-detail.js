@@ -22,6 +22,7 @@ export const MODE_META = {
   grip: { label: "Grip", icon: "✊" },
   squats: { label: "Squats", icon: "🦵" },
   pullups: { label: "Pull-ups", icon: "💪" },
+  dips: { label: "Dips", icon: "🤸" },
   situps: { label: "Crunches", icon: "🙇" },
   holland: { label: "Holland Mode", icon: "🇳🇱" },
   chainofpain: { label: "Chain of Pain", icon: "⛓️" },
@@ -36,6 +37,7 @@ export function sessionModeId(session) {
   if (session?.type === "grip") return "grip";
   if (session?.type === "squat") return "squats";
   if (session?.type === "pullup") return "pullups";
+  if (session?.type === "dip") return "dips";
   if (session?.type === "situp") return "situps";
   if (session?.type === "holland") return "holland";
   if (session?.type === "chainofpain") return "chainofpain";

@@ -9,6 +9,7 @@ export const EXPLORE_MODES = [
   { id: "plank", icon: "🪵", title: "Plank", tagline: "Hold your ground, beat your own time", live: true },
   { id: "squat", icon: "🦵", title: "Squat", tagline: "Camera-counted squats, own your reps", live: true },
   { id: "pullup", icon: "💪", title: "Pull-ups", tagline: "Camera-counted pull-ups, own your reps", live: true },
+  { id: "dip", icon: "🤸", title: "Dips", tagline: "Camera-counted dips on parallel bars", live: true },
   { id: "deadhang", icon: "🙌", title: "Dead hang", tagline: "Hang on, beat your own time", live: true },
   { id: "grip", icon: "✊", title: "Spring", tagline: "Metal hand gripper squeezes", live: true },
   { id: "gripring", icon: "⭕", title: "Ring", tagline: "Silicone ring squeezes", live: true },
@@ -36,7 +37,7 @@ export const EXPLORE_MODES = [
 export function usageByMode(sessions) {
   const counts = new Map();
   for (const session of sessions) {
-    const id = session.type === "plank" ? "plank" : session.type === "deadhang" ? "deadhang" : session.type === "grip" ? (session.gripTrainer === "ring" ? "gripring" : "grip") : session.type === "pullup" ? "pullup" : session.type === "squat" ? "squat" : session.type === "situp" ? "situp" : session.type === "holland" ? "holland" : session.type === "chainofpain" ? "chainofpain" : session.type === "kettlebell" ? `kb-${session.kettlebellWorkoutId}` : session.type === "stretch" ? `st-${session.stretchRoutineId}` : (session.mode || "classic");
+    const id = session.type === "plank" ? "plank" : session.type === "deadhang" ? "deadhang" : session.type === "grip" ? (session.gripTrainer === "ring" ? "gripring" : "grip") : session.type === "pullup" ? "pullup" : session.type === "dip" ? "dip" : session.type === "squat" ? "squat" : session.type === "situp" ? "situp" : session.type === "holland" ? "holland" : session.type === "chainofpain" ? "chainofpain" : session.type === "kettlebell" ? `kb-${session.kettlebellWorkoutId}` : session.type === "stretch" ? `st-${session.stretchRoutineId}` : (session.mode || "classic");
     if (id) counts.set(id, (counts.get(id) || 0) + 1);
   }
   return counts;
@@ -44,7 +45,7 @@ export function usageByMode(sessions) {
 
 // Plank, Pull-ups, Squat, and Situp are separate activities, not pushup modes —
 // they get their own "Other exercises" bucket below the "Pushups" bucket.
-const OTHER_EXERCISE_IDS = new Set(["plank", "deadhang", "grip", "gripring", "pullup", "squat", "situp", "holland", "chainofpain"]);
+const OTHER_EXERCISE_IDS = new Set(["plank", "deadhang", "grip", "gripring", "pullup", "dip", "squat", "situp", "holland", "chainofpain"]);
 
 function orderBucket(bucket) {
   const playable = bucket.filter((item) => item.playable).sort((a, b) => {
@@ -103,6 +104,7 @@ export const WORKOUT_TYPES = [
   { id: "pushups", title: "Pushups", tagline: "Classic sets plus every pushup game", defaultMode: "classic" },
   { id: "squats", title: "Squats", tagline: "Camera-counted squats", defaultMode: "squat" },
   { id: "pullups", title: "Pull-ups", tagline: "Camera-counted pull-ups", defaultMode: "pullup" },
+  { id: "dips", title: "Dips", tagline: "Camera-counted dips on parallel bars", defaultMode: "dip" },
   { id: "deadhang", title: "Dead hang", tagline: "Hang on, beat your time", defaultMode: "deadhang" },
   { id: "grip", title: "Grip", tagline: "Spring gripper or ring squeezes", defaultMode: "grip" },
   { id: "situps", title: "Crunches", tagline: "Camera-counted crunches", defaultMode: "situp" },
@@ -112,7 +114,7 @@ export const WORKOUT_TYPES = [
   { id: "stretches", title: "Stretches", tagline: "Quick Reset, Morning Mobility, Flexibility Builder", defaultMode: "st-morning-mobility" },
 ];
 
-const TYPE_BY_SINGLE_MODE = { squat: "squats", pullup: "pullups", deadhang: "deadhang", grip: "grip", gripring: "grip", situp: "situps", plank: "planks", holland: "circuits", chainofpain: "circuits" };
+const TYPE_BY_SINGLE_MODE = { squat: "squats", pullup: "pullups", dip: "dips", deadhang: "deadhang", grip: "grip", gripring: "grip", situp: "situps", plank: "planks", holland: "circuits", chainofpain: "circuits" };
 
 export function workoutTypeForMode(modeId) {
   if (!modeId) return "pushups";

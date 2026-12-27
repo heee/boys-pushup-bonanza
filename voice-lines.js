@@ -430,6 +430,32 @@ export const FUN_MESSAGES_PULLUP = [
   (n) => `${n} reps. The floor looked farther away every time.`,
 ];
 
+export const DIP_START_LINES = [
+  "Grab the bars! Chest forward, let's dip!",
+  "Straight arms, lean in, and sink! Dip time!",
+  "The bars are waiting and your chest is hungry! Let's go!",
+];
+
+export const DIP_CHEER_LINES = [
+  "Down to ninety! Make those bars earn their keep!",
+  "Chest forward! Press like you mean it!",
+  "Lock out at the top! Every inch counts!",
+  "Sink and drive! Your pecs are taking notes!",
+  "Smooth down, strong up! Again!",
+  "Those bars didn't sign up for this! Keep dipping!",
+];
+
+export const DIP_RECORD_LINE = "New dip record! The bars have filed a noise complaint!";
+
+export const FUN_MESSAGES_DIP = [
+  (n) => `${n} dips. Your chest just upgraded its plan.`,
+  (n) => `${n} reps on the bars and zero mercy shown.`,
+  (n) => `${n} dips logged. Pecs have entered the group chat.`,
+  (n) => `${n} trips down and back up. Triceps are writing a strongly worded letter.`,
+  (n) => `${n} dips. Certified bar-bending behavior.`,
+  (n) => `${n} reps. The floor kept trying and kept losing.`,
+];
+
 export const SQUAT_START_LINES = [
   "Every chair in this house is about to lose its job! Let's go!",
   "Gravity signed up for this! Down we go!",
@@ -683,6 +709,7 @@ export const FIXED_PHRASES = [
   "New personal record! Absolute legend!",
   "New plank record! Absolute legend!",
   PULLUP_RECORD_LINE,
+  DIP_RECORD_LINE,
   SQUAT_RECORD_LINE,
   SITUP_RECORD_LINE,
   CHAINOFPAIN_RECORD_LINE,
@@ -743,6 +770,8 @@ export function buildCorpus() {
   for (const line of CHASE_CHAOS_LINES) add(line, "hype");
   for (const line of PULLUP_START_LINES) add(line, "hype");
   for (const line of PULLUP_CHEER_LINES) add(line, "hype");
+  for (const line of DIP_START_LINES) add(line, "hype");
+  for (const line of DIP_CHEER_LINES) add(line, "hype");
   for (const line of SQUAT_START_LINES) add(line, "hype");
   for (const line of SQUAT_CHEER_LINES) add(line, "hype");
   for (const line of SITUP_START_LINES) add(line, "hype");
@@ -798,6 +827,7 @@ export function buildCorpus() {
   for (const fn of FUN_MESSAGES_DEADHANG) for (const frag of templateFragments(fn)) add(frag, "hype");
   for (const fn of FUN_MESSAGES_GRIP) for (const frag of templateFragments(fn)) add(frag, "hype");
   for (const fn of FUN_MESSAGES_PULLUP) for (const frag of templateFragments(fn)) add(frag, "hype");
+  for (const fn of FUN_MESSAGES_DIP) for (const frag of templateFragments(fn)) add(frag, "hype");
   for (const fn of FUN_MESSAGES_SQUAT) for (const frag of templateFragments(fn)) add(frag, "hype");
   for (const fn of FUN_MESSAGES_SITUP) for (const frag of templateFragments(fn)) add(frag, "hype");
   for (const fn of FUN_MESSAGES_CHAINOFPAIN) for (const frag of templateFragments(fn)) add(frag, "hype");

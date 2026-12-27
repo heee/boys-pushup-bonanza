@@ -8,7 +8,7 @@
 // it's gated behind one shared localStorage key (see groupRecapSeenKey)
 // rather than a per-user one, and it always covers the month, never week/
 // quarter/year.
-import { completedPeriodRange, RECAP_EXERCISES, sessionDurationMs, sessionTime, inRange, LEADERBOARD_GROUP_LABEL, roundRect } from "./recap.js?v=2";
+import { completedPeriodRange, RECAP_EXERCISES, sessionDurationMs, sessionTime, inRange, LEADERBOARD_GROUP_LABEL, roundRect } from "./recap.js?v=3";
 import { buildRoadtripTerritories } from "./roadtrip.js";
 import { filterByMode } from "./stats.js";
 

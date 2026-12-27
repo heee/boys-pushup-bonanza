@@ -82,7 +82,8 @@ export function typeIconSvg(id) {
 // data-theme. Circuit activities (holland, chainofpain) share the Circuits
 // icon; anything unknown falls back to the stroke drawing.
 const CLAY_TYPE_IDS = new Set(["pushups", "squats", "pullups", "deadhang", "grip", "situps", "planks", "circuits", "kettlebell", "stretches"]);
-const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits" };
+// dips borrows the pull-up figure until its own clay icon is delivered.
+const CLAY_ALIASES = { holland: "circuits", chainofpain: "circuits", dips: "pullups" };
 // Figures setting (Settings → Appearance): "female" swaps every clay icon for
 // its female counterpart in assets/<folder>/female/ (same filenames).
 let iconFigures = "male";
@@ -112,7 +113,7 @@ const CLAY_MODE_IDS = new Set([
   "kb-five-alive", "kb-throne-room", "kb-core-ten", "kb-iron-grip", "kb-windmill", "kb-gun-show",
   "st-quick-reset", "st-morning-mobility", "st-flexibility-builder",
 ]);
-const MODE_TYPE_ICON = { plank: "planks", squat: "squats", pullup: "pullups", deadhang: "deadhang", situp: "situps", grip: "grip" };
+const MODE_TYPE_ICON = { plank: "planks", squat: "squats", pullup: "pullups", dip: "dips", deadhang: "deadhang", situp: "situps", grip: "grip" };
 export function modeIconHTML(id) {
   if (CLAY_MODE_IDS.has(id)) return clayHTML((theme) => `assets/mode-icons/${id}-${theme}.webp`);
   if (MODE_TYPE_ICON[id]) return typeIconHTML(MODE_TYPE_ICON[id]);

@@ -899,6 +899,7 @@ const VALID_MODIFIERS = ["standard", "wide", "close", "diamond", "staggered", "a
   "plank-standard", "plank-high", "plank-side", "plank-rkc", "plank-longlever", "plank-taps",
   "crunch-standard", "crunch-crossbody", "crunch-pause", "crunch-weighted",
   "pullup-overhand", "pullup-chinup", "pullup-neutral", "pullup-lsit", "pullup-weighted",
+  "dip-chest-lean", "dip-upright", "dip-weighted", "dip-negative", "dip-pause",
   "squat-standard", "squat-sumo", "squat-narrow", "squat-pause", "squat-jump",
   "deadhang-passive", "deadhang-active", "deadhang-mixed", "deadhang-towel"];
 
@@ -1024,7 +1025,7 @@ export function validateSession(body) {
   if (typeof body.startedAt === "string" && !isNaN(new Date(body.startedAt).getTime())) {
     session.startedAt = body.startedAt;
   }
-  if (body.type === "plank" || body.type === "deadhang" || body.type === "pullup" || body.type === "squat" || body.type === "situp" || body.type === "holland" || body.type === "chainofpain" || body.type === "kettlebell" || body.type === "grip" || body.type === "stretch") {
+  if (body.type === "plank" || body.type === "deadhang" || body.type === "pullup" || body.type === "dip" || body.type === "squat" || body.type === "situp" || body.type === "holland" || body.type === "chainofpain" || body.type === "kettlebell" || body.type === "grip" || body.type === "stretch") {
     session.type = body.type;
   }
   // Kettlebell's own fields (see docs/kettlebell-mode-plan.md): the set log is
@@ -1328,7 +1329,7 @@ function slugify(s) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 }
 
-const GOAL_TYPES = ["pushups", "planks", "deadhang", "grip", "squats", "pullups", "situps"];
+const GOAL_TYPES = ["pushups", "planks", "deadhang", "grip", "squats", "pullups", "dips", "situps"];
 const GOAL_PERIODS = ["daily", "weekly", "monthly", "streak"];
 
 function validateTypeGoal(value) {

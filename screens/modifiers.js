@@ -71,15 +71,26 @@ export const DEADHANG_MODIFIERS = [
   { id: "random", icon: "🎲", title: "Random", sub: "A new style picked for you each session" },
 ];
 
+// Dips on parallel bars. All keep the shoulder → elbow → hand line the
+// side-view camera counts from (modes/dip.js); chest lean is the default.
+export const DIP_MODIFIERS = [
+  { id: "dip-chest-lean", icon: "🫁", title: "Chest lean", sub: "Torso tipped forward, elbows slightly out; the chest-focused dip", cueLabel: "Chest Lean", cueSub: "Lean forward, chest over hands" },
+  { id: "dip-upright", icon: "🧍", title: "Upright", sub: "Torso vertical, elbows tucked back; shifts the work to triceps", cueLabel: "Upright Dip", cueSub: "Stay tall, elbows back" },
+  { id: "dip-weighted", icon: "🏋️", title: "Weighted", sub: "Dip belt, vest, or a dumbbell between the feet", cueLabel: "Weighted", cueSub: "Extra weight on" },
+  { id: "dip-negative", icon: "🐢", title: "Slow negative", sub: "Take 3–4 seconds to lower every rep; more time under tension", cueLabel: "Slow Negative", cueSub: "3–4 seconds down" },
+  { id: "dip-pause", icon: "⏸️", title: "Pause at bottom", sub: "Hold one second at the bottom before pressing up", cueLabel: "Pause at Bottom", cueSub: "Hold 1 second down low" },
+  { id: "random", icon: "🎲", title: "Random", sub: "A new variation picked for you each session" },
+];
+
 // Home Type → its modifier list; types without one get none.
-const MODIFIERS_BY_TYPE = { pushups: MODIFIERS, planks: PLANK_MODIFIERS, situps: CRUNCH_MODIFIERS, pullups: PULLUP_MODIFIERS, squats: SQUAT_MODIFIERS, deadhang: DEADHANG_MODIFIERS };
+const MODIFIERS_BY_TYPE = { pushups: MODIFIERS, planks: PLANK_MODIFIERS, situps: CRUNCH_MODIFIERS, pullups: PULLUP_MODIFIERS, dips: DIP_MODIFIERS, squats: SQUAT_MODIFIERS, deadhang: DEADHANG_MODIFIERS };
 
 export function modifiersForType(typeId) {
   return MODIFIERS_BY_TYPE[typeId] || [];
 }
 
 // Every concrete modifier across all types, for looking up a saved session's tag.
-export const ALL_MODIFIERS = [...MODIFIERS, ...PLANK_MODIFIERS, ...CRUNCH_MODIFIERS, ...PULLUP_MODIFIERS, ...SQUAT_MODIFIERS, ...DEADHANG_MODIFIERS].filter((m) => m.id !== "random");
+export const ALL_MODIFIERS = [...MODIFIERS, ...PLANK_MODIFIERS, ...CRUNCH_MODIFIERS, ...PULLUP_MODIFIERS, ...DIP_MODIFIERS, ...SQUAT_MODIFIERS, ...DEADHANG_MODIFIERS].filter((m) => m.id !== "random");
 
 export function findModifier(id) {
   return ALL_MODIFIERS.find((m) => m.id === id) || null;

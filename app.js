@@ -60,6 +60,10 @@ import {
   PULLUP_RECORD_LINE,
   PULLUP_START_LINES,
   FUN_MESSAGES_PULLUP,
+  DIP_CHEER_LINES,
+  DIP_RECORD_LINE,
+  DIP_START_LINES,
+  FUN_MESSAGES_DIP,
   PULSE_RECORD_LINE,
   PULSE_START_LINES,
   PULSE_HOT_LINES,
@@ -87,7 +91,7 @@ import {
   WHEEL_TEMPO_LINE,
   numberToWords,
   zenCompletionLine,
-} from "./voice-lines.js?v=151";
+} from "./voice-lines.js?v=152";
 import { GRIP_DEFAULT_SEC_PER_SQUEEZE, gripHandTotals, gripLapDurations, gripLapHand, gripRateFor, gripSuggestedCount } from "./modes/grip.js?v=2";
 import {
   deactivateVoice,
@@ -128,25 +132,25 @@ import {
 import { createCameraController, createDetectorPool, shareEngineCompile } from "./camera.js?v=4";
 import { createFramingTracker, mapRect, IDENTITY_FRAMING } from "./camera-framing.js?v=1";
 import { nextGhostCueAt, playGhostSurpassEffect, playSingleGhostEffect } from "./ghost-effect.js";
-import { bestFor, computeStreakCore as calculateStreak, filterByMode, goalPaceStatus, periodStart, weightedMultiplier } from "./stats.js?v=3";
+import { bestFor, computeStreakCore as calculateStreak, filterByMode, goalPaceStatus, periodStart, weightedMultiplier } from "./stats.js?v=4";
 import { chaseSummaryResult, chaseSummaryText, correctedSummaryTotals, pushupPaceNote, weightedSummaryText } from "./screens/summary.js";
 import { personalStatsModel } from "./screens/dashboard.js";
-import { modeStatsModel, modifiersUsedStat, modesUsedStat, exerciseTypesUsedStat, totalTimeStat, countriesVisitedStat, citiesVisitedStat } from "./screens/mode-stats.js?v=152";
-import { modeBreakdownModel } from "./screens/mode-breakdown.js?v=9";
+import { modeStatsModel, modifiersUsedStat, modesUsedStat, exerciseTypesUsedStat, totalTimeStat, countriesVisitedStat, citiesVisitedStat } from "./screens/mode-stats.js?v=153";
+import { modeBreakdownModel } from "./screens/mode-breakdown.js?v=10";
 import { comparisonModel } from "./screens/comparison.js?v=141";
 import { challengeActivityId, challengeLeaderboardRows, challengeOverviewStats, challengePrProgress, challengeShareContext, challengeStatus, challengeStatusLabel, challengeWindow, challengeWindowProgress, daysLeft, daysUntilStart, formatChallengeDates, progressThermometerModel, recentChallengeSessions } from "./screens/challenges.js?v=212";
 import { bingoCompletionForUser, bingoCycleById, bingoLeaderboard, bingoSquaresChecked, bingoWinners, cycleFromStart as bingoCycleFromStart, cycleIndexForDate, cycleStartDateForIndex, generateBingoBoard, isBingoCycleId } from "./screens/bingo.js?v=6";
 import { isPokerCollectionCycleId, pokerCollectionCycleById, pokerCollectionCycleFromStart, pokerCollectionHandsCollected, pokerCollectionHasBonus, pokerCollectionLeaderboard, pokerCollectionRowsForUser, pokerCollectionWinners, pokerLifetimeCollection, POKER_BONUS_RANK, POKER_COLLECTION_RANKS, POKER_HAND_EXAMPLES, POKER_HAND_KEY_CARDS, POKER_SET_SIZE } from "./screens/poker-collection.js?v=4";
 import { weightModifierText } from "./screens/settings.js";
-import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=159";
-import { figureIconSrc, modeIconHTML, modifierIconHTML, setIconFigures, trophyStatIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=14";
-import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=6";
-import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=4";
-import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=102";
+import { EXPLORE_MODES, HOME_START_MODES, WORKOUT_TYPES, modePickerModel, mostUsedOrder, usageByMode, workoutTypeById, workoutTypeForMode } from "./screens/explore-modes.js?v=160";
+import { figureIconSrc, modeIconHTML, modifierIconHTML, setIconFigures, trophyStatIconHTML, typeIconHTML } from "./screens/mode-icons.js?v=15";
+import { TROPHY_SECTIONS, earnedTierKeys, trophyCards, trophyCaseModel } from "./screens/trophies.js?v=7";
+import { FEED_REACTIONS, buildFeedItems, feedExercise, localDayKey, mergeReactions, reactionIndex, unreadReactions } from "./feed.js?v=5";
+import { CRUNCH_MODIFIERS, DEADHANG_MODIFIERS, MODIFIERS, PLANK_MODIFIERS, PULLUP_MODIFIERS, DIP_MODIFIERS, SQUAT_MODIFIERS, RESOLVABLE_MODIFIER_IDS, findModifier, modifiersForType, resolveModifier } from "./screens/modifiers.js?v=103";
 import { orderedUserNames, renameCachedIdentity, userSelectionModel, visibleUserSessions } from "./screens/users.js";
-import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=18";
+import { sessionBadges, sessionKeyMetrics, sessionModeId, sessionModeLabel, sessionRings } from "./screens/session-detail.js?v=19";
 import { ladderRungRows, workoutHeroModel, workoutHudModel } from "./workout-modes.js?v=155";
-import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=20";
+import { CHANGELOG, changelogEntryKey, changelogGroups, unseenChangelogCount } from "./changelog.js?v=21";
 import { applyTurn, chooseHorseTarget, createHorseGame, currentTurnPlayer, HORSE_TIME_LIMITS, horsePlayerRows, horseTargetLabel, isTimeUp } from "./horse.js";
 import { horseChoiceCopy, horseInviteUrl, horseSummaryRows, horseSummaryStats, horseTargetWasLowered, horseTurnHeroCopy, horseWordChips, openHorseJoinModel } from "./screens/horse.js";
 import { randomHorseWord } from "./horse-words.js";
@@ -192,7 +196,7 @@ import {
   stateSlugFromCityId,
   roadtripOverviewRows,
 } from "./roadtrip.js";
-import { buildRecapTier, checkAndQueueRecaps, CHALLENGE_ACTIVITY_TO_EXERCISE_KEY, completedPeriodRange, exportRecapImage, RECAP_TIER_META, roundRect } from "./recap.js?v=2";
+import { buildRecapTier, checkAndQueueRecaps, CHALLENGE_ACTIVITY_TO_EXERCISE_KEY, completedPeriodRange, exportRecapImage, RECAP_TIER_META, roundRect } from "./recap.js?v=3";
 import { buildGroupMonthRecap, exportGroupRecapImage, groupRecapSeenKey, HOUSTON_COORDS } from "./group-recap.js?v=1";
 import { SHARE_TONE_KEY, SHARE_TONES, addTonedLines, currentShareTone, pickToned, tagTones } from "./share-tone.js";
 import { SHARE_TONE_RATINGS } from "./share-tone-ratings.js";
@@ -321,7 +325,7 @@ const POSE_LANDMARKER_MODEL_URL = "https://storage.googleapis.com/mediapipe-mode
 // Body-tracked types start loading their detector as soon as they're the
 // Home selection, not when their workout screen opens.
 function warmTrackerForHomeType(type) {
-  const tracker = { squats: squatCamera, pullups: pullupCamera, situps: situpCamera }[type];
+  const tracker = { squats: squatCamera, pullups: pullupCamera, dips: dipCamera, situps: situpCamera }[type];
   tracker?.ensureDetector().catch(() => {});
 }
 
@@ -329,7 +333,7 @@ function warmTrackerForHomeType(type) {
 // pre-build the body tracker for anyone who's done a body-tracked workout in
 // the last 30 days — the shared pool then hands it to every pose mode, so
 // their first set doesn't wait on it.
-const BODY_TRACKED_SESSION_TYPES = new Set(["squat", "pullup", "holland", "chainofpain"]);
+const BODY_TRACKED_SESSION_TYPES = new Set(["squat", "pullup", "dip", "holland", "chainofpain"]);
 let bodyTrackerPreloadScheduled = false;
 function preloadBodyTrackerIfUsed() {
   if (bodyTrackerPreloadScheduled || !state.currentUser) return;
@@ -373,6 +377,11 @@ let pullupModeModule = null;
 async function loadPullupMode() {
   if (!pullupModeModule) pullupModeModule = await import("./modes/pullup.js");
   return pullupModeModule;
+}
+let dipModeModule = null;
+async function loadDipMode() {
+  if (!dipModeModule) dipModeModule = await import("./modes/dip.js");
+  return dipModeModule;
 }
 
 // Every device talks to this one Worker instead of GitHub directly — it
@@ -458,6 +467,7 @@ const LEADERBOARD_MODE_OPTIONS = [
   { id: "pulse", label: "Pulse" },
   { id: "cock", label: "Cock" },
   { id: "pullups", label: "Pull-ups" },
+  { id: "dips", label: "Dips" },
   { id: "deadhang", label: "Dead hang" },
   { id: "grip", label: "Grip" },
   { id: "squats", label: "Squats" },
@@ -474,6 +484,7 @@ const MY_SESSIONS_MODE_OPTIONS = [
   { id: "all", label: "All" },
   { id: "pushups", label: "Pushups" },
   { id: "pullups", label: "Pull-ups" },
+  { id: "dips", label: "Dips" },
   { id: "deadhang", label: "Dead hang" },
   { id: "grip", label: "Grip" },
   { id: "situps", label: "Crunches" },
@@ -486,7 +497,7 @@ const MY_SESSIONS_MODE_OPTIONS = [
 ];
 
 function sessionActivity(s) {
-  return s.type === "plank" ? "planks" : s.type === "deadhang" ? "deadhang" : s.type === "grip" ? "grip" : s.type === "pullup" ? "pullups" : s.type === "squat" ? "squats" : s.type === "situp" ? "situps" : s.type === "holland" ? "holland" : s.type === "chainofpain" ? "chainofpain" : s.type === "kettlebell" ? "kettlebell" : s.type === "stretch" ? "stretches" : "pushups";
+  return s.type === "plank" ? "planks" : s.type === "deadhang" ? "deadhang" : s.type === "grip" ? "grip" : s.type === "pullup" ? "pullups" : s.type === "dip" ? "dips" : s.type === "squat" ? "squats" : s.type === "situp" ? "situps" : s.type === "holland" ? "holland" : s.type === "chainofpain" ? "chainofpain" : s.type === "kettlebell" ? "kettlebell" : s.type === "stretch" ? "stretches" : "pushups";
 }
 
 // Activities whose `count` is seconds held rather than reps.
@@ -495,13 +506,14 @@ function isTimedActivity(activity) {
 }
 
 function leaderboardActivity(mode) {
-  return ["planks", "deadhang", "grip", "pullups", "squats", "situps", "holland", "chainofpain", "kettlebell", "stretches"].includes(mode) ? mode : "pushups";
+  return ["planks", "deadhang", "grip", "pullups", "dips", "squats", "situps", "holland", "chainofpain", "kettlebell", "stretches"].includes(mode) ? mode : "pushups";
 }
 
 function activityLabel(activity, singular = false) {
   const words = {
     pushups: singular ? "pushup" : "pushups",
     pullups: singular ? "pull-up" : "pull-ups",
+    dips: singular ? "dip" : "dips",
     squats: singular ? "squat" : "squats",
     situps: singular ? "crunch" : "crunches",
     planks: singular ? "plank" : "planks",
@@ -522,6 +534,7 @@ function activityEmoji(activity) {
   const icons = {
     pushups: "💪",
     pullups: "💪",
+    dips: "🤸",
     squats: "🦵",
     situps: "🙇",
     planks: "🪵",
@@ -1024,7 +1037,7 @@ function invalidateSessionIndex() {
 
 function buildSessionIndex(sessions) {
   const byUser = new Map();
-  const byActivity = { pushups: [], planks: [], deadhang: [], grip: [], pullups: [], squats: [], situps: [], holland: [], chainofpain: [], kettlebell: [], stretches: [] };
+  const byActivity = { pushups: [], planks: [], deadhang: [], grip: [], pullups: [], dips: [], squats: [], situps: [], holland: [], chainofpain: [], kettlebell: [], stretches: [] };
   const byUserActivity = new Map();
   const byLeaderboardMode = Object.fromEntries(LEADERBOARD_MODE_OPTIONS.map((option) => [option.id, []]));
   const byUserLeaderboardMode = new Map();
@@ -1690,10 +1703,11 @@ const state = {
   modifier: null,
   // Plank / Crunch variation picked on Home (pushups keep `modifier` above),
   // and the concrete one resolved at each session's start.
-  typeModifiers: { planks: null, situps: null, pullups: null, squats: null, deadhang: null },
+  typeModifiers: { planks: null, situps: null, pullups: null, dips: "dip-chest-lean", squats: null, deadhang: null },
   plankResolvedModifier: null,
   situpResolvedModifier: null,
   pullupResolvedModifier: null,
+  dipResolvedModifier: null,
   squatResolvedModifier: null,
   deadhangResolvedModifier: null,
   resolvedModifier: null,
@@ -1753,6 +1767,12 @@ const state = {
   pullupStartedAt: null,
   pullupProgression: null,
   pullupSessionLocation: null,
+  dipActive: false,
+  dipBest: 0,
+  dipLast: 0,
+  dipStartedAt: null,
+  dipProgression: null,
+  dipSessionLocation: null,
   situpActive: false,
   situpBest: 0,
   situpLast: 0,
@@ -1908,6 +1928,29 @@ const PULLUP_WARMUP_MIN_SAMPLES = 12;
 const PULLUP_WARMUP_MAX_SAMPLES = 360;
 const PULLUP_WARMUP_HINT_MS = 9000;
 
+const DIP_WARMUP_MIN_MS = 1200;
+const DIP_WARMUP_MIN_SAMPLES = 12;
+const DIP_WARMUP_MAX_SAMPLES = 360;
+const DIP_WARMUP_HINT_MS = 9000;
+
+const dipState = {
+  counter: null,
+  count: 0,
+  phase: "waiting-for-top",
+  stage: "idle", // idle | warmup | counting | manual
+  calSamples: [],
+  warmupStartedAt: 0,
+  thresholds: null,
+  lastSeenAt: 0,
+  paused: false,
+  lastRepSpokenAt: 0,
+  lastCheerAtCount: 0,
+  recordBroken: false,
+  ghostActive: false,
+  ghostPassed: false,
+  nextGhostCueAt: 0,
+};
+
 const pullupState = {
   counter: null,
   count: 0,
@@ -2002,6 +2045,7 @@ const GOAL_TYPE_META = {
   grip: { activity: "grip", label: "Grip", icon: "✊", unit: "reps", defaults: { daily: 100, weekly: 500, monthly: 2000, streak: 30 } },
   squats: { activity: "squats", label: "Squats", icon: "🦵", unit: "reps", defaults: { daily: 50, weekly: 300, monthly: 1200, streak: 30 } },
   pullups: { activity: "pullups", label: "Pull-ups", icon: "💪", unit: "reps", defaults: { daily: 10, weekly: 50, monthly: 200, streak: 30 } },
+  dips: { activity: "dips", label: "Dips", icon: "🤸", unit: "reps", defaults: { daily: 20, weekly: 100, monthly: 400, streak: 30 } },
   situps: { activity: "situps", label: "Crunches", icon: "🙇", unit: "reps", defaults: { daily: 50, weekly: 300, monthly: 1200, streak: 30 } },
 };
 // Home can only surface a handful of goal thermometers at once, so Settings
@@ -2091,7 +2135,7 @@ function activeGoalsFor(user) {
 // exercise; tapping one already hit should jump to its leaderboard instead
 // — explore-mode ids are singular ("plank"/"squat"/"pullup") while goal
 // types and leaderboard mode ids share the plural GOAL_TYPES spelling.
-const GOAL_TYPE_EXPLORE_ID = { pushups: "classic", planks: "plank", deadhang: "deadhang", grip: "grip", squats: "squat", pullups: "pullup", situps: "situp" };
+const GOAL_TYPE_EXPLORE_ID = { pushups: "classic", planks: "plank", deadhang: "deadhang", grip: "grip", squats: "squat", pullups: "pullup", dips: "dip", situps: "situp" };
 
 // Split so the render side can force a line break after the number rather
 // than letting it wrap wherever the ~90px column happens to run out —
@@ -2176,6 +2220,7 @@ const TAB_FOR_SCREEN = {
   "screen-plank-unlock": "btn-nav-home",
   "screen-squat-workout": "btn-nav-home",
   "screen-pullup-workout": "btn-nav-home",
+  "screen-dip-workout": "btn-nav-home",
   "screen-situp-workout": "btn-nav-home",
   "screen-holland-workout": "btn-nav-home",
   "screen-chainofpain-workout": "btn-nav-home",
@@ -2261,6 +2306,7 @@ function showScreen(id) {
     (id === "screen-grip-workout" && state.gripActive) ||
     (id === "screen-squat-workout" && state.squatActive) ||
     (id === "screen-pullup-workout" && state.pullupActive) ||
+    (id === "screen-dip-workout" && state.dipActive) ||
     (id === "screen-situp-workout" && state.situpActive) ||
     (id === "screen-holland-workout" && state.hollandActive) ||
     (id === "screen-chainofpain-workout" && state.chainOfPainActive) ||
@@ -2392,6 +2438,11 @@ function showScreen(id) {
     $("pullup-username").textContent = state.currentUser || "Friend";
     setAvatarEl($("pullup-avatar"), state.currentAvatar, "2rem");
   }
+  if (id === "screen-dip-workout" && !state.dipActive) {
+    dipCamera.ensureDetector().catch(() => {});
+    $("dip-username").textContent = state.currentUser || "Friend";
+    setAvatarEl($("dip-avatar"), state.currentAvatar, "2rem");
+  }
   if (id === "screen-situp-workout" && !state.situpActive) {
     situpCamera.ensureDetector().catch(() => {});
     $("situp-username").textContent = state.currentUser || "Friend";
@@ -2434,6 +2485,10 @@ function guardLeaveWorkout(next) {
     const ok = confirm("Leave this pull-up set? Your in-progress reps won't be saved.");
     if (!ok) return;
     stopPullupHard();
+  } else if (state.screen === "screen-dip-workout" && state.dipActive) {
+    const ok = confirm("Leave this dip set? Your in-progress reps won't be saved.");
+    if (!ok) return;
+    stopDipHard();
   } else if (state.screen === "screen-situp-workout" && state.situpActive) {
     const ok = confirm("Leave this crunch set? Your in-progress reps won't be saved.");
     if (!ok) return;
@@ -3590,7 +3645,7 @@ function selectHomeMode(type, modeId) {
   guardLeaveWorkout(() => showScreen("screen-workout"));
 }
 
-const SINGLE_MODE_TYPES = new Set(["squats", "pullups", "deadhang", "situps", "planks"]);
+const SINGLE_MODE_TYPES = new Set(["squats", "pullups", "dips", "deadhang", "situps", "planks"]);
 
 // Each Home selector segment: small caption over the current value, so
 // Type | Mode | Modifier fit side by side in one row.
@@ -3692,7 +3747,7 @@ function renderModifierSlot() {
 }
 
 function renderModifierPicker() {
-  const subs = { pushups: "Changes hand position — applies to any mode", planks: "Changes how you hold the plank", situps: "Changes how you do each crunch", pullups: "Changes your grip on the bar", squats: "Changes your stance or tempo", deadhang: "Changes how you hang" };
+  const subs = { pushups: "Changes hand position — applies to any mode", planks: "Changes how you hold the plank", situps: "Changes how you do each crunch", pullups: "Changes your grip on the bar", dips: "Changes your body angle or tempo", squats: "Changes your stance or tempo", deadhang: "Changes how you hang" };
   $("modifier-picker-sub").textContent = subs[state.homeType] || "";
   const list = $("modifier-list");
   const current = homeModifierId();
@@ -4053,6 +4108,11 @@ async function openExploreMode(modeId, { onChaseIneligible } = {}) {
   if (modeId === "pullup") {
     await loadPullupMode();
     guardLeaveWorkout(() => showScreen("screen-pullup-workout"));
+    return;
+  }
+  if (modeId === "dip") {
+    await loadDipMode();
+    guardLeaveWorkout(() => showScreen("screen-dip-workout"));
     return;
   }
   if (modeId === "situp") {
@@ -7811,7 +7871,7 @@ function selectLeaderboardMode(mode) {
 // sub-modes. Landing back on pushups always resets to "All" rather than
 // restoring whichever sub-mode was last picked; Holland isn't in the cycle
 // (dropdown-only) but still needs a sane index to step from if it's active.
-const CHART_ACTIVITY_CYCLE = ["pushups", "planks", "deadhang", "grip", "squats", "pullups", "situps", "holland", "chainofpain", "kettlebell", "stretches"];
+const CHART_ACTIVITY_CYCLE = ["pushups", "planks", "deadhang", "grip", "squats", "pullups", "dips", "situps", "holland", "chainofpain", "kettlebell", "stretches"];
 // Only cycle through activities that actually have a session within the
 // selected time horizon (state.dashboardPeriod), scoped to the same user
 // pool the chart card itself is drawing from — no point swiping to an
@@ -8693,6 +8753,7 @@ function renderSessionDetail() {
   const isDeadhang = session.type === "deadhang";
   const isGrip = session.type === "grip";
   const isPullup = session.type === "pullup";
+  const isDip = session.type === "dip";
   const isSquat = session.type === "squat";
   const isSitup = session.type === "situp";
   const isHolland = session.type === "holland";
@@ -8708,7 +8769,7 @@ function renderSessionDetail() {
     : isChainOfPain ? chainOfPainFormatCycles(Number(session.chainOfPainCycles) || 0)
     : isKettlebell ? formatNumber(Number(session.kettlebellVolumeLbs) || 0)
     : formatNumber(session.count);
-  $("session-detail-count-label").textContent = isPlank ? "PLANK HOLD" : isDeadhang ? "DEAD HANG" : isGrip ? "TOTAL SQUEEZES" : isPullup ? "TOTAL PULL-UPS" : isSquat ? "TOTAL SQUATS" : isSitup ? "TOTAL CRUNCHES" : isHolland ? "HOLLAND CYCLES" : isChainOfPain ? "CHAIN OF PAIN CYCLES" : isKettlebell ? `LB MOVED · ${(kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "KETTLEBELL").toUpperCase()}` : isStretch ? `STRETCHED · ${(stretchRoutineById(session.stretchRoutineId)?.name || "STRETCHES").toUpperCase()}` : isPulse ? "TIME IN BAND" : "TOTAL PUSHUPS";
+  $("session-detail-count-label").textContent = isPlank ? "PLANK HOLD" : isDeadhang ? "DEAD HANG" : isGrip ? "TOTAL SQUEEZES" : isPullup ? "TOTAL PULL-UPS" : isDip ? "TOTAL DIPS" : isSquat ? "TOTAL SQUATS" : isSitup ? "TOTAL CRUNCHES" : isHolland ? "HOLLAND CYCLES" : isChainOfPain ? "CHAIN OF PAIN CYCLES" : isKettlebell ? `LB MOVED · ${(kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "KETTLEBELL").toUpperCase()}` : isStretch ? `STRETCHED · ${(stretchRoutineById(session.stretchRoutineId)?.name || "STRETCHES").toUpperCase()}` : isPulse ? "TIME IN BAND" : "TOTAL PUSHUPS";
 
   const badgeHTML = (badge) => `<span class="session-badge${badge.tone === "modifier" ? " session-badge-modifier" : ""}${badge.tone === "weighted" ? " session-badge-weighted" : ""}">${badge.icon} ${escapeHtml(badge.label)}</span>`;
   const allBadges = sessionBadges(session);
@@ -8773,6 +8834,7 @@ async function shareSessionDetail() {
   const isDeadhang = session.type === "deadhang";
   const isGrip = session.type === "grip";
   const isPullup = session.type === "pullup";
+  const isDip = session.type === "dip";
   const isSquat = session.type === "squat";
   const isSitup = session.type === "situp";
   const isHolland = session.type === "holland";
@@ -8780,7 +8842,7 @@ async function shareSessionDetail() {
   const isKettlebell = session.type === "kettlebell";
   const isPulse = session.mode === "pulse";
   const hollandDifficultyLabel = (d) => (d ? d.charAt(0).toUpperCase() + d.slice(1) : "Normal");
-  const countText = isPlank ? `${formatDuration(session.count * 1000)} plank` : isDeadhang ? `${formatDuration(session.count * 1000)} dead hang` : isGrip ? `${formatNumber(session.count)} gripper squeezes` : isPullup ? `${formatNumber(session.count)} pull-ups` : isSquat ? `${formatNumber(session.count)} squats` : isSitup ? `${formatNumber(session.count)} crunches` : isHolland ? `${(Number(session.hollandCycles) || 0).toFixed(1)} Holland cycles (${hollandDifficultyLabel(session.hollandDifficulty)})` : isChainOfPain ? `${(Number(session.chainOfPainCycles) || 0).toFixed(1)} Chain of Pain cycles${[30, 60, 150, 300].includes(session.chainOfPainDurationSeconds) ? ` (${session.chainOfPainDurationSeconds} seconds per exercise)` : ""}` : isKettlebell ? `${formatNumber(Number(session.kettlebellVolumeLbs) || 0)} lb moved in ${kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "a kettlebell workout"}` : session.type === "stretch" ? `${formatDuration(session.count * 1000)} of stretching (${stretchRoutineById(session.stretchRoutineId)?.name || "Stretches"})` : isPulse ? `${formatDuration(session.count * 1000)} held in band (Pulse)` : `${formatNumber(session.count)} pushups`;
+  const countText = isPlank ? `${formatDuration(session.count * 1000)} plank` : isDeadhang ? `${formatDuration(session.count * 1000)} dead hang` : isGrip ? `${formatNumber(session.count)} gripper squeezes` : isPullup ? `${formatNumber(session.count)} pull-ups` : isDip ? `${formatNumber(session.count)} dips` : isSquat ? `${formatNumber(session.count)} squats` : isSitup ? `${formatNumber(session.count)} crunches` : isHolland ? `${(Number(session.hollandCycles) || 0).toFixed(1)} Holland cycles (${hollandDifficultyLabel(session.hollandDifficulty)})` : isChainOfPain ? `${(Number(session.chainOfPainCycles) || 0).toFixed(1)} Chain of Pain cycles${[30, 60, 150, 300].includes(session.chainOfPainDurationSeconds) ? ` (${session.chainOfPainDurationSeconds} seconds per exercise)` : ""}` : isKettlebell ? `${formatNumber(Number(session.kettlebellVolumeLbs) || 0)} lb moved in ${kettlebellWorkoutById(session.kettlebellWorkoutId)?.name || "a kettlebell workout"}` : session.type === "stretch" ? `${formatDuration(session.count * 1000)} of stretching (${stretchRoutineById(session.stretchRoutineId)?.name || "Stretches"})` : isPulse ? `${formatDuration(session.count * 1000)} held in band (Pulse)` : `${formatNumber(session.count)} pushups`;
   const modifierBadge = sessionBadges(session).find((b) => b.id === "modifier");
   const rings = sessionRings(session, getAllSessionsForDisplay());
   const statRing = [rings.find((r) => r.id === "vsPrior"), rings.find((r) => r.id === "vsAvg")].find((r) => r?.hasData && r.diffPct != null);
@@ -8794,7 +8856,7 @@ async function shareSessionDetail() {
     dateText: formatDateTime(session.timestamp),
     statLine,
   });
-  const modeId = isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? (session.gripTrainer === "ring" ? "gripring" : "grip") : isPullup ? "pullup" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : isKettlebell ? null : isPulse ? "pulse" : (session.mode || "classic");
+  const modeId = isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? (session.gripTrainer === "ring" ? "gripring" : "grip") : isPullup ? "pullup" : isDip ? "dip" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : isKettlebell ? null : isPulse ? "pulse" : (session.mode || "classic");
   const url = modeShareUrl(modeId);
   if (navigator.share) {
     try { await navigator.share(sharePayload("Boys Pushup Bonanza", message, url)); } catch (e) { /* cancelled */ }
@@ -8812,7 +8874,7 @@ async function shareSessionDetail() {
 // exercises by their type ("planks"), Home's mode picker by mode ("plank").
 function homeModeForSession(session) {
   const id = sessionModeId(session);
-  const typeIdToMode = { planks: "plank", squats: "squat", pullups: "pullup", situps: "situp" };
+  const typeIdToMode = { planks: "plank", squats: "squat", pullups: "pullup", dips: "dip", situps: "situp" };
   if (id === "kettlebell") return session.kettlebellWorkoutId ? `kb-${session.kettlebellWorkoutId}` : null;
   if (id === "stretches") return session.stretchRoutineId ? `st-${session.stretchRoutineId}` : null;
   return typeIdToMode[id] || id;
@@ -9226,7 +9288,7 @@ function sessionActivityPhrase(s) {
   if (modeId === "holland") return "a Holland round";
   if (modeId === "deadhang") return "a dead hang";
   if (modeId === "grip") return "a grip set";
-  if (["planks", "squats", "pullups", "situps"].includes(modeId)) {
+  if (["planks", "squats", "pullups", "dips", "situps"].includes(modeId)) {
     return `a ${activityLabel(sessionActivity(s), true)}`;
   }
   return `a ${sessionModeLabel(s).toLowerCase()}`;
@@ -10199,7 +10261,7 @@ async function shareLeaderboardStats() {
   // planks) that LEADERBOARD_MODE_OPTIONS shows, but the #mode= link and
   // EXPLORE_MODES use the singular exercise ids — translate; "all" has no
   // single mode to deep-link into, so it falls back to the bare app URL.
-  const leaderboardModeToShareId = { pullups: "pullup", squats: "squat", situps: "situp", planks: "plank", deadhang: "deadhang", grip: "grip" };
+  const leaderboardModeToShareId = { pullups: "pullup", dips: "dip", squats: "squat", situps: "situp", planks: "plank", deadhang: "deadhang", grip: "grip" };
   const shareModeId = state.leaderboardMode === "all" ? null : (leaderboardModeToShareId[state.leaderboardMode] || state.leaderboardMode);
   const url = modeShareUrl(shareModeId);
   if (navigator.share) {
@@ -11395,6 +11457,17 @@ function getSquatLast(name) {
 
 function getPullupBest(name) {
   return bestFor(indexedSessionsForUser(name, "pullups"), name, () => true);
+}
+
+function getDipBest(name) {
+  return bestFor(indexedSessionsForUser(name, "dips"), name, () => true);
+}
+
+function getDipLast(name) {
+  const sessions = indexedSessionsForUser(name, "dips").filter((s) => s.user === name);
+  if (!sessions.length) return 0;
+  const latest = sessions.reduce((a, b) => (sessionTimestamp(b) > sessionTimestamp(a) ? b : a));
+  return latest.count || 0;
 }
 
 // Most recent pull-up session's rep count — see getSquatLast.
@@ -14184,16 +14257,17 @@ function buildShareContext(adjustedCount) {
   const isDeadhang = state.lastSessionType === "deadhang";
   const isGrip = state.lastSessionType === "grip";
   const isPullup = state.lastSessionType === "pullup";
+  const isDip = state.lastSessionType === "dip";
   const isSquat = state.lastSessionType === "squat";
   const isSitup = state.lastSessionType === "situp";
   const isHolland = state.lastSessionType === "holland";
   const isChainOfPain = state.lastSessionType === "chainofpain";
   const isPulse = state.lastSessionType === "pulse";
-  const isPushup = !isPlank && !isDeadhang && !isGrip && !isPullup && !isSquat && !isSitup && !isHolland && !isChainOfPain;
+  const isPushup = !isPlank && !isDeadhang && !isGrip && !isPullup && !isDip && !isSquat && !isSitup && !isHolland && !isChainOfPain;
   // Pulse's `count` is seconds, not reps — filtered out of the generic
   // pushups aggregate the same way plank/pullup/squat/situp already live in
   // their own activity buckets, so a week total never mixes units.
-  const mine = indexedSessionsForUser(state.currentUser, isPlank ? "planks" : isDeadhang ? "deadhang" : isGrip ? "grip" : isPullup ? "pullups" : isSquat ? "squats" : isSitup ? "situps" : "pushups")
+  const mine = indexedSessionsForUser(state.currentUser, isPlank ? "planks" : isDeadhang ? "deadhang" : isGrip ? "grip" : isPullup ? "pullups" : isDip ? "dips" : isSquat ? "squats" : isSitup ? "situps" : "pushups")
     .filter((s) => isPushup ? s.mode !== "pulse" || isPulse : true);
   const weekStart = periodStart("week");
   const weekStartTime = weekStart.getTime();
@@ -14201,11 +14275,12 @@ function buildShareContext(adjustedCount) {
     .filter((s) => sessionTimestamp(s) >= weekStartTime)
     .reduce((sum, s) => sum + s.count, 0);
   return {
-    mode: isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? gripModeId() : isPullup ? "pullup" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : state.pushupMode,
+    mode: isPlank ? "plank" : isDeadhang ? "deadhang" : isGrip ? gripModeId() : isPullup ? "pullup" : isDip ? "dip" : isSquat ? "squat" : isSitup ? "situp" : isHolland ? "holland" : isChainOfPain ? "chainofpain" : state.pushupMode,
     isPlank,
     isDeadhang,
     isGrip,
     isPullup,
+    isDip,
     isSquat,
     isSitup,
     isChainOfPain,
@@ -14242,7 +14317,7 @@ let workoutShareMessages = null;
 let workoutShareMessagesPromise = null;
 function preloadWorkoutShareMessages() {
   if (!workoutShareMessagesPromise) {
-    workoutShareMessagesPromise = import("./share-messages.js?v=153").then((module) => {
+    workoutShareMessagesPromise = import("./share-messages.js?v=154").then((module) => {
       workoutShareMessages = module;
       return module;
     });
@@ -14306,7 +14381,7 @@ $("btn-summary-again").addEventListener("click", () => {
     showScreen("screen-cock-setup");
     return;
   }
-  const screenByType = { plank: "screen-plank-workout", deadhang: "screen-deadhang-workout", grip: "screen-grip-workout", pullup: "screen-pullup-workout", squat: "screen-squat-workout", situp: "screen-situp-workout", holland: "screen-holland-workout", chainofpain: "screen-chainofpain-workout" };
+  const screenByType = { plank: "screen-plank-workout", deadhang: "screen-deadhang-workout", grip: "screen-grip-workout", pullup: "screen-pullup-workout", dip: "screen-dip-workout", squat: "screen-squat-workout", situp: "screen-situp-workout", holland: "screen-holland-workout", chainofpain: "screen-chainofpain-workout" };
   const screen = screenByType[state.lastSessionType];
   if (!screen) preserveNextModeSelection = true;
   showScreen(screen || "screen-workout");
@@ -16112,6 +16187,387 @@ async function completePullup() {
 $("btn-pullup-start").addEventListener("click", startPullup);
 $("btn-pullup-cancel").addEventListener("click", stopPullupHard);
 $("btn-pullup-stop").addEventListener("click", completePullup);
+
+// ------------------- dips mode -------------------
+// The posture math/state machine lives in modes/dip.js and is loaded only
+// when this activity is selected. This block is DOM and session orchestration.
+
+function updateDipPoseBox(bbox) {
+  const video = $("dip-camera-video");
+  const container = document.querySelector("#screen-dip-workout .camera-wrap");
+  const scale = Math.max(container.clientWidth / video.videoWidth, container.clientHeight / video.videoHeight);
+  const offsetX = (container.clientWidth - video.videoWidth * scale) / 2;
+  const offsetY = (container.clientHeight - video.videoHeight * scale) / 2;
+  bodyFraming.sample("dip-camera-video", bbox);
+  placeBodyBox($("dip-pose-box"), "dip-camera-video", bbox.originX * scale + offsetX, bbox.originY * scale + offsetY, bbox.width * scale, bbox.height * scale);
+}
+
+function hideDipPoseBox() { $("dip-pose-box").classList.add("hidden"); }
+function hideDipStatusBanner() { $("dip-status-banner").classList.add("hidden"); }
+function showDipStatusBanner(text) {
+  $("dip-status-banner").textContent = text;
+  $("dip-status-banner").classList.remove("hidden");
+  announce(text);
+}
+
+function checkDipLostTimeout() {
+  if (dipState.paused || dipState.stage !== "counting") return;
+  if (performance.now() - dipState.lastSeenAt > FACE_LOST_TIMEOUT_MS) {
+    dipState.paused = true;
+    showDipStatusBanner("PAUSED — get your upper body in frame");
+    speak("Paused");
+  }
+}
+
+function updateDipPhaseIndicator(phase) {
+  const labels = {
+    "waiting-for-top": "STRAIGHT ARMS AT THE TOP",
+    lowering: "LOWER — ELBOWS TO 90°",
+    pressing: "PRESS BACK TO STRAIGHT ARMS",
+    manual: "TAP + FOR EACH DIP",
+  };
+  const el = $("dip-phase-indicator");
+  el.textContent = labels[phase] || "STRAIGHT ARMS";
+  el.classList.toggle("is-down", phase === "pressing");
+}
+
+function dipInGhostPhase() {
+  return dipState.ghostActive && !dipState.ghostPassed;
+}
+
+function updateDipThermometer(count) {
+  const wrap = $("dip-thermometer-wrap");
+  const inGhostPhase = dipInGhostPhase();
+  const target = inGhostPhase ? state.dipLast : state.dipBest;
+  if (!target) {
+    wrap.classList.add("hidden");
+    return;
+  }
+  wrap.classList.remove("hidden");
+  const fill = $("dip-thermometer-fill");
+  const pct = Math.min(100, Math.round((count / target) * 100));
+  fill.style.width = `${pct}%`;
+  fill.classList.toggle("thermometer-ghost", inGhostPhase);
+  fill.classList.toggle("thermometer-win", !inGhostPhase && count > target);
+  setThermometerSegments(fill, target);
+}
+
+function updateDipHighscoreMessage(count) {
+  const el = $("dip-highscore-message");
+  const inGhostPhase = dipInGhostPhase();
+  el.classList.toggle("ghost-message", inGhostPhase);
+  const target = inGhostPhase ? state.dipLast : state.dipBest;
+  if (!target) { el.textContent = ""; return; }
+  const remaining = target - count;
+  if (inGhostPhase) {
+    el.textContent = remaining > 0
+      ? `${remaining} pull-up${remaining === 1 ? "" : "s"} behind your ghost 👻`
+      : "Tied your ghost — don't let it catch up! 👻";
+    return;
+  }
+  if (remaining > 0) el.textContent = `${remaining} pull-up${remaining === 1 ? "" : "s"} away from your best!`;
+  else if (remaining === 0) el.textContent = "Tied your best pull-up set — one more!";
+  else el.textContent = "New pull-up record! 🔥";
+}
+
+function playDipGhostTransition() {
+  playGhostSurpassEffect($("dip-ghost-transition"), { sound: soundIsEnabled(), playSound: playGhostBoo });
+}
+
+function maybeEncourageDip(count) {
+  if (!state.dipBest || state.dipBest <= 1 || count - dipState.lastCheerAtCount < 2) return null;
+  if (Math.random() < cheerProbability(count / state.dipBest)) {
+    dipState.lastCheerAtCount = count;
+    return pickFrom(DIP_CHEER_LINES);
+  }
+  return null;
+}
+
+function onDipRepCounted(count) {
+  recordProgression(state.dipProgression, Date.now() - state.dipStartedAt.getTime());
+  $("dip-rep-count").textContent = String(count);
+  let ghostJustPassed = false;
+  if (dipState.ghostActive && !dipState.ghostPassed && count > state.dipLast) {
+    dipState.ghostPassed = true;
+    ghostJustPassed = true;
+    playDipGhostTransition();
+  }
+  maybePlayRecurringGhostCue(dipState, count, "reps", "dip-ghost-transition", ghostJustPassed);
+  updateDipThermometer(count);
+  updateDipHighscoreMessage(count);
+  let spoken = null;
+  let mustSpeak = false;
+  if (state.dipBest && count === state.dipBest + 1 && !dipState.recordBroken) {
+    dipState.recordBroken = true;
+    spoken = DIP_RECORD_LINE;
+    mustSpeak = true;
+    launchConfetti("dip-confetti", CONFETTI_EMOJI);
+  } else {
+    spoken = maybeEncourageDip(count);
+    mustSpeak = Boolean(spoken);
+  }
+  const now = performance.now();
+  const fastPace = now - dipState.lastRepSpokenAt < REP_SPEECH_MIN_GAP_MS;
+  if (mustSpeak || !fastPace || count % 5 === 0) {
+    dipState.lastRepSpokenAt = now;
+    speak(spoken || numberToWords(count));
+  }
+  vibrate(45);
+}
+
+function processDipMetrics(metrics) {
+  dipState.lastSeenAt = performance.now();
+  if (dipState.paused) {
+    dipState.paused = false;
+    hideDipStatusBanner();
+    speak("Back to it");
+  }
+  const result = dipState.counter.advance(metrics);
+  dipState.phase = result.phase;
+  updateDipPhaseIndicator(result.phase);
+  // Count our own total (not result.count) so manual +/− corrections stick.
+  if (result.counted) {
+    dipState.count += 1;
+    onDipRepCounted(dipState.count);
+  }
+}
+
+function tickDipWarmup() {
+  const elapsed = performance.now() - dipState.warmupStartedAt;
+  if (elapsed < DIP_WARMUP_MIN_MS || dipState.calSamples.length < DIP_WARMUP_MIN_SAMPLES) return;
+  if (dipModeModule.dipCalibrationValid(dipState.calSamples)) {
+    dipState.thresholds = dipModeModule.deriveDipThresholds(dipState.calSamples);
+    dipState.counter = dipModeModule.replayDipSamples(dipState.calSamples, dipState.thresholds);
+    dipState.count = dipState.counter.count;
+    if (dipState.count > 0) recordProgression(state.dipProgression, Date.now() - state.dipStartedAt.getTime(), dipState.count);
+    dipState.phase = dipState.counter.phase;
+    dipState.stage = "counting";
+    lockBodyFraming("dip-camera-video");
+    dipState.lastSeenAt = performance.now();
+    dipState.paused = false;
+    showDipCountStage();
+    return;
+  }
+  if (elapsed > DIP_WARMUP_HINT_MS) {
+    $("dip-cal-error").textContent = "Still watching — start with straight arms, lower until your elbows reach about 90°, then press back up. Keep your side to the camera, or tap Count manually instead.";
+    $("dip-cal-error").classList.remove("hidden");
+  }
+}
+
+// Leaves calibration for the counting view — after the camera learns your
+// range, or straight away when counting manually.
+function showDipCountStage() {
+    state.dipBest = getDipBest(state.currentUser);
+    state.dipLast = getDipLast(state.currentUser);
+    dipState.ghostActive = ghostModeEnabled() && !!state.dipLast;
+    dipState.ghostPassed = dipState.ghostActive && dipState.count > state.dipLast;
+    dipState.nextGhostCueAt = nextGhostCueAt(dipState.count, "reps");
+    $("dip-ghost-transition").classList.remove("playing");
+    $("dip-cal-error").classList.add("hidden");
+    $("dip-cal-stage").classList.add("hidden");
+    $("dip-count-stage").classList.remove("hidden");
+    $("btn-dip-cancel").classList.add("hidden");
+    $("btn-dip-stop").classList.remove("hidden");
+    $("dip-rep-count").textContent = String(dipState.count);
+    updateDipPhaseIndicator(dipState.phase);
+    updateDipThermometer(dipState.count);
+    updateDipHighscoreMessage(dipState.count);
+    speak(pickFrom(DIP_START_LINES));
+}
+
+// Manual fallback: no camera (denied, tracker failed, or "Count manually
+// instead"). The +/− buttons are the only input.
+function enterDipManual() {
+  dipCamera.stop();
+  resetBodyFraming("dip-camera-video");
+  hideDipPoseBox();
+  hideDipStatusBanner();
+  $("dip-camera-video").closest(".camera-wrap").classList.add("hidden");
+  dipState.stage = "manual";
+  dipState.phase = "manual";
+  dipState.paused = false;
+  showDipCountStage();
+}
+
+// +/− work in both camera and manual counting: + is a full rep (cheers,
+// records, progression), − just corrects an extra count.
+function adjustDipCount(delta) {
+  if (dipState.stage !== "counting" && dipState.stage !== "manual") return;
+  if (delta > 0) {
+    dipState.count += 1;
+    onDipRepCounted(dipState.count);
+  } else if (dipState.count > 0) {
+    dipState.count -= 1;
+    $("dip-rep-count").textContent = String(dipState.count);
+    updateDipThermometer(dipState.count);
+    updateDipHighscoreMessage(dipState.count);
+  }
+  vibrate(25);
+}
+
+const dipCamera = createCameraController({
+  detectorPool: trackerPool,
+  moduleUrl: FACE_DETECTOR_MODULE_URL,
+  wasmUrl: FACE_DETECTOR_WASM_URL,
+  modelUrl: POSE_LANDMARKER_MODEL_URL,
+  detectorType: "pose",
+  getVideo: () => $("dip-camera-video"),
+  onDetection(landmarks) {
+    const metrics = dipModeModule?.dipFrameMetrics(landmarks);
+    if (!metrics) { hideDipPoseBox(); checkDipLostTimeout(); return; }
+    const bbox = squatBodyBBox(landmarks.slice(0, 25), $("dip-camera-video"));
+    if (bbox) updateDipPoseBox(bbox);
+    if (dipState.stage === "warmup") {
+      dipState.calSamples.push({ ...metrics, t: performance.now() });
+      if (dipState.calSamples.length > DIP_WARMUP_MAX_SAMPLES) dipState.calSamples.shift();
+      tickDipWarmup();
+    } else if (dipState.stage === "counting") processDipMetrics(metrics);
+  },
+  onNoDetection() { hideDipPoseBox(); checkDipLostTimeout(); },
+});
+
+async function startDip() {
+  if (soundIsEnabled()) unlockVoice();
+  state.dipResolvedModifier = resolveModifier(state.typeModifiers.dips, Math.random, DIP_MODIFIERS);
+  renderTypeModifierCue("dip", state.dipResolvedModifier);
+  const detectorReady = dipCamera.ensureDetector();
+  await loadDipMode();
+  state.dipSessionLocation = currentSessionLocationSnapshot();
+  let stream;
+  try { stream = await dipCamera.requestStream(); }
+  catch {
+    toast("No camera access, so you're counting manually. Tap + for each dip.", 4000);
+    detectorReady.catch(() => {});
+    await beginDipSession(null);
+    enterDipManual();
+    return;
+  }
+  toast("Loading body tracker…", 2000);
+  try { await detectorReady; }
+  catch {
+    toast("Couldn't load the body tracker, so you're counting manually. Tap + for each dip.", 4500);
+    stream.getTracks().forEach((track) => track.stop());
+    await beginDipSession(null);
+    enterDipManual();
+    return;
+  }
+  await beginDipSession(stream);
+  dipCamera.startDetection();
+}
+
+// Shared by camera and manual starts: wake lock first (CLAUDE.md startX()
+// ordering note), then session state and the warmup stage.
+async function beginDipSession(stream) {
+  const video = $("dip-camera-video");
+  video.srcObject = stream;
+  $("dip-camera-video").closest(".camera-wrap").classList.toggle("hidden", !stream);
+  if (stream) { try { await video.play(); } catch { /* autoplay quirks */ } }
+  await acquireWakeLock();
+  state.dipActive = true;
+  state.dipStartedAt = new Date();
+  state.dipProgression = createRepProgression();
+  dipState.stage = "warmup";
+  beginBodyFraming("dip-camera-video");
+  dipState.calSamples = [];
+  dipState.warmupStartedAt = performance.now();
+  dipState.count = 0;
+  dipState.lastCheerAtCount = 0;
+  dipState.recordBroken = false;
+  $("dip-idle").classList.add("hidden");
+  $("dip-in-progress").classList.remove("hidden");
+  $("dip-cal-stage").classList.remove("hidden");
+  $("dip-count-stage").classList.add("hidden");
+  $("btn-dip-stop").classList.add("hidden");
+  $("btn-dip-cancel").classList.remove("hidden");
+  setChromeMinimized(true);
+}
+
+function stopDipHard() {
+  dipCamera.stop();
+  releaseWakeLock();
+  state.dipActive = false;
+  dipState.stage = "idle";
+  resetBodyFraming("dip-camera-video");
+  hideDipStatusBanner();
+  $("dip-in-progress").classList.add("hidden");
+  $("dip-idle").classList.remove("hidden");
+  setChromeMinimized(false);
+}
+
+let lastDipFunMessageIndex = -1;
+function pickDipFunMessage(count) {
+  let index;
+  do { index = Math.floor(Math.random() * FUN_MESSAGES_DIP.length); }
+  while (index === lastDipFunMessageIndex && FUN_MESSAGES_DIP.length > 1);
+  lastDipFunMessageIndex = index;
+  return FUN_MESSAGES_DIP[index](count);
+}
+
+async function completeDip() {
+  const count = dipState.count;
+  if (count <= 0) {
+    toast("Complete one full dip before stopping (or tap + to add reps).", 3000);
+    return;
+  }
+  dipCamera.stop();
+  await releaseWakeLock();
+  state.dipActive = false;
+  dipState.stage = "idle";
+  resetBodyFraming("dip-camera-video");
+  hideDipStatusBanner();
+  $("dip-in-progress").classList.add("hidden");
+  $("dip-idle").classList.remove("hidden");
+  setChromeMinimized(false);
+  const completedAt = new Date();
+  const session = {
+    id: uuid(), user: state.currentUser, timestamp: completedAt.toISOString(), count,
+    avatar: state.currentAvatar,
+    startedAt: state.dipStartedAt?.toISOString(),
+    type: "dip",
+    ...(state.dipResolvedModifier ? { modifier: state.dipResolvedModifier } : {}),
+    sessionProgression: finalizeRepProgression(
+      state.dipProgression,
+      state.dipStartedAt ? completedAt.getTime() - state.dipStartedAt.getTime() : 0,
+      count,
+    ),
+    ...(state.dipSessionLocation ? { location: state.dipSessionLocation } : {}),
+  };
+  const cached = getCachedData();
+  cached.sessions.push(session);
+  cacheData(cached);
+  state.lastSessionType = "dip";
+  state.summarySessionId = session.id;
+  state.summaryBaseCount = count;
+  state.summaryExtra = 0;
+  state.summaryMultiplier = 1;
+  state.summaryWeightLbs = 0;
+  state.summaryPrAchieved = null;
+  state.summaryChaseResult = null;
+  state.summaryRoadtripConquests = [];
+  $("summary-count").textContent = formatNumber(count);
+  $("missed-reps-count").textContent = "0";
+  $("missed-reps-wrap").classList.remove("hidden");
+  renderSummaryWeightedNote(count, count);
+  renderSummaryChaseResult();
+  renderSummaryRoadtripResult();
+  $("summary-sync-status").textContent = "";
+  preloadWorkoutShareMessages();
+  showScreen("screen-summary");
+  launchConfetti("confetti", CONFETTI_EMOJI);
+  speak(`Session complete. ${pickDipFunMessage(count)}`);
+  try { await commitSession(session); }
+  catch {
+    enqueueSession(session);
+    $("summary-sync-status").textContent = "Saved on this device — will sync automatically when back online.";
+  }
+}
+
+$("btn-dip-start").addEventListener("click", startDip);
+$("btn-dip-cancel").addEventListener("click", stopDipHard);
+$("btn-dip-stop").addEventListener("click", completeDip);
+$("btn-dip-manual").addEventListener("click", enterDipManual);
+$("btn-dip-plus").addEventListener("click", () => adjustDipCount(1));
+$("btn-dip-minus").addEventListener("click", () => adjustDipCount(-1));
 
 // ------------------- Holland mode -------------------
 // Continuous pull-up/pushup/squat circuit (see AGENTS.md "Holland mode").
@@ -18995,7 +19451,7 @@ function switchRecapTab(direction) {
 // Recap tabs are keyed by activity (pushup/situp/squat/pullup/plank/holland);
 // "pushup" aggregates every pushup submode, so there's no single mode it can
 // deep-link into — that one falls back to the bare app URL.
-const RECAP_TAB_SHARE_MODE_ID = { situp: "situp", squat: "squat", pullup: "pullup", plank: "plank", holland: "holland" };
+const RECAP_TAB_SHARE_MODE_ID = { situp: "situp", squat: "squat", pullup: "pullup", dip: "dip", plank: "plank", holland: "holland" };
 
 async function shareGroupRecapCard() {
   const payload = state.recapGroupPayload;
@@ -19217,7 +19673,7 @@ function feedTimeLabel(at) {
   return d.toLocaleDateString("en-US", opts);
 }
 
-const FEED_REP_EXERCISES = new Set(["pushups", "squats", "situps", "pullups", "grip"]);
+const FEED_REP_EXERCISES = new Set(["pushups", "squats", "situps", "pullups", "dips", "grip"]);
 const FEED_ROUND_WORDS = { holland: "Holland rounds", chainofpain: "Chain of Pain rounds", kettlebell: "kettlebell workouts", stretches: "stretch sessions", planks: "planks", deadhang: "dead hangs" };
 
 // One session as a single phrase with its count: "45 pushups · Ladder",

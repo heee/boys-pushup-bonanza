@@ -526,6 +526,57 @@ export const SHARE_EXTRA_LINES = {
       (n, ctx) => `Day ${ctx.streak}, ${n} squats. I've been lowering myself so long I've reached the earth's crust.`,
     ],
   },
+  SHARE_MESSAGES_DIP: {
+    c: [
+      (n) => `${n} dips done 🤸`,
+      (n) => `Got ${n} dips in today ✅`,
+      (n) => `${n} dips in the books. Good chest session!`,
+      (n) => `Chest day: ${n} dips on the bars 🙌`,
+      (n) => `${n} dips, feeling strong today.`,
+    ],
+    s: [
+      (n) => `${n} dips. Most of you can't get off the couch without the armrests.`,
+      (n) => `Dipped ${n} times. The bars are open, boys. Nobody's stopping you.`,
+      (n) => `${n} dips. Your chest hasn't been this flat since you stopped trying 😏`,
+      (n) => `${n} reps on the bars. Somebody tell the group chat it's their turn.`,
+      (n) => `${n} dips done. Your triceps are watching from the bleachers.`,
+    ],
+  },
+  SHARE_MESSAGES_DIP_STREAK: {
+    s: [
+      (n, ctx) => `Day ${ctx.streak}, ${n} dips. How are those bars at your place? Oh right.`,
+      (n, ctx) => `${ctx.streak}-day dip streak. Your chest called in sick ${ctx.streak} days running.`,
+      (n, ctx) => `${ctx.streak} days straight on the bars. Excuses are not a muscle group.`,
+      (n, ctx) => `Day ${ctx.streak}. ${n} dips. Still waiting on literally anyone to keep up.`,
+      (n, ctx) => `${n} dips, ${ctx.streak} days in a row. The leaderboard is getting lonely up here.`,
+    ],
+    u: [
+      (n, ctx) => `Day ${ctx.streak}. I've dipped so much my shirts have filed for more fabric. ${n} today.`,
+      (n, ctx) => `${ctx.streak} days straight. My pecs now enter rooms a second before I do. ${n} today.`,
+      (n, ctx) => `${n} dips, day ${ctx.streak}. Every armrest I see looks like a workout.`,
+      (n, ctx) => `${ctx.streak}-day streak. I dip off kitchen counters. Chairs. Conversations. ${n} today.`,
+      (n, ctx) => `Day ${ctx.streak}, ${n} dips. Gravity has stopped returning my calls.`,
+    ],
+  },
+  SHARE_MESSAGES_DIP_WEEK: {
+    c: [
+      (n, ctx) => `${ctx.weekTotalDisplay} dips this week 🤸 Nice and steady.`,
+    ],
+    s: [
+      (n, ctx) => `${ctx.weekTotalDisplay} dips this week. What's your number? Oh.`,
+      (n, ctx) => `Week total: ${ctx.weekTotalDisplay} dips. Somebody's carrying this group on their triceps.`,
+      (n, ctx) => `${n} today, ${ctx.weekTotalDisplay} this week. Bars are free, boys.`,
+      (n, ctx) => `${ctx.weekTotalDisplay} dips this week and the rest of you are still stretching.`,
+      (n, ctx) => `Weekly dip tally: ${ctx.weekTotalDisplay}. Your move, group chat.`,
+    ],
+    u: [
+      (n, ctx) => `${ctx.weekTotalDisplay} dips this week. My chest has its own postcode now.`,
+      (n, ctx) => `${n} today, ${ctx.weekTotalDisplay} this week. The bars have asked for a union rep.`,
+      (n, ctx) => `${ctx.weekTotalDisplay} dips this week. I lower myself into every chair like it owes me money.`,
+      (n, ctx) => `Week total ${ctx.weekTotalDisplay}. My triceps are legally classified as weapons.`,
+      (n, ctx) => `${ctx.weekTotalDisplay} dips this week. Gravity is considering a career change.`,
+    ],
+  },
   SHARE_MESSAGES_PULLUP_STREAK: {
     s: [
       (n, ctx) => `Day ${ctx.streak}, ${n} pull-ups. How's that bar collecting dust at your place?`,

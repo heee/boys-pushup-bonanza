@@ -20,6 +20,7 @@ export const STATS_MODES = [
   { id: "zen", label: "Zen Mode" },
   { id: "squat", label: "Squat" },
   { id: "pullup", label: "Pull-ups" },
+  { id: "dip", label: "Dips" },
   { id: "situp", label: "Crunch" },
 ];
 
@@ -34,7 +35,7 @@ export function modeBreakdownModel(sessions) {
     // still land here via its projected pullup/pushup/squat component
     // sessions above, so nothing is lost, just kept in the right unit.
     if (session.type === "plank" || session.type === "deadhang" || session.type === "grip" || session.type === "holland" || session.type === "chainofpain" || session.type === "kettlebell" || session.type === "stretch") continue;
-    const id = session.type === "pullup" ? "pullup" : session.type === "squat" ? "squat" : session.type === "situp" ? "situp" : (session.mode || "classic");
+    const id = session.type === "pullup" ? "pullup" : session.type === "dip" ? "dip" : session.type === "squat" ? "squat" : session.type === "situp" ? "situp" : (session.mode || "classic");
     if (!LABEL_BY_ID.has(id)) continue;
     if (!byMode.has(id)) byMode.set(id, { reps: 0, sessions: 0, users: new Set() });
     const bucket = byMode.get(id);
