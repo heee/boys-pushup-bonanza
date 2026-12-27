@@ -3617,8 +3617,25 @@ function renderPushupModePicker() {
   current.setAttribute("aria-disabled", String(single));
 }
 
+// Types ordered by the current user's most recent session of each; types they
+// haven't done keep their default order after the ones they have.
+function typesByRecentUse() {
+  const lastUsed = new Map();
+  for (const s of getCachedData().sessions || []) {
+    if (s.user !== state.currentUser) continue;
+    const activity = sessionActivity(s);
+    const typeId = s.chainOfPainSourceId || activity === "holland" || activity === "chainofpain" ? "circuits" : activity;
+    const ts = sessionTimestamp(s);
+    if (ts > (lastUsed.get(typeId) || 0)) lastUsed.set(typeId, ts);
+  }
+  return WORKOUT_TYPES
+    .map((type, index) => ({ type, index, ts: lastUsed.get(type.id) || 0 }))
+    .sort((a, b) => b.ts - a.ts || a.index - b.index)
+    .map(({ type }) => type);
+}
+
 function renderTypePicker() {
-  $("type-list").innerHTML = WORKOUT_TYPES.map((type) => `
+  $("type-list").innerHTML = typesByRecentUse().map((type) => `
     <div class="explore-mode-row${type.id === state.homeType ? " selected" : ""}" data-type-id="${type.id}">
       <div class="explore-mode-icon is-clay" aria-hidden="true">${typeIconHTML(type.id)}</div>
       <div class="explore-mode-copy">
