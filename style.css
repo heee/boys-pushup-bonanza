@@ -6888,3 +6888,12 @@ body:has(#screen-challenge-detail.active) #app {
 .feed-react-option.mine { background: color-mix(in srgb, var(--primary) 26%, transparent); }
 .feed-react-option:active { transform: scale(0.88); }
 @keyframes feed-pop-in { from { transform: scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Highlighted rows read as a filled block: drop the divider on the row itself
+   and the one on the row just above it. */
+.explore-mode-row.selected,
+.explore-mode-row:has(+ .explore-mode-row.selected),
+.metric-sheet-row.is-me,
+.metric-sheet-row:has(+ .metric-sheet-row.is-me),
+.feed-row.is-fresh,
+.feed-row:has(+ .feed-row.is-fresh) { border-bottom-color: transparent; border-top-color: transparent; }
