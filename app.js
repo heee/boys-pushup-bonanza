@@ -15895,6 +15895,7 @@ function updatePullupPhaseIndicator(phase) {
     "waiting-for-hang": "FIND DEAD HANG",
     pulling: "PULL — CHIN OVER BAR",
     returning: "RETURN TO DEAD HANG",
+    manual: "TAP + FOR EACH PULL-UP",
   };
   const el = $("pullup-phase-indicator");
   el.textContent = labels[phase] || "DEAD HANG";
@@ -15995,9 +15996,10 @@ function processPullupMetrics(metrics) {
   const result = pullupState.counter.advance(metrics);
   pullupState.phase = result.phase;
   updatePullupPhaseIndicator(result.phase);
+  // Count our own total (not result.count) so manual +/− corrections stick.
   if (result.counted) {
-    pullupState.count = result.count;
-    onPullupRepCounted(result.count);
+    pullupState.count += 1;
+    onPullupRepCounted(pullupState.count);
   }
 }
 
@@ -16014,6 +16016,18 @@ function tickPullupWarmup() {
     lockBodyFraming("pullup-camera-video");
     pullupState.lastSeenAt = performance.now();
     pullupState.paused = false;
+    showPullupCountStage();
+    return;
+  }
+  if (elapsed > PULLUP_WARMUP_HINT_MS) {
+    $("pullup-cal-error").textContent = "Still watching — show a straight-arm dead hang, put your chin clearly over the bar, then return to hang. Or tap Count manually instead.";
+    $("pullup-cal-error").classList.remove("hidden");
+  }
+}
+
+// Leaves calibration for the counting view — after the camera learns your
+// range, or straight away when counting manually (same as Dips).
+function showPullupCountStage() {
     state.pullupBest = getPullupBest(state.currentUser);
     state.pullupLast = getPullupLast(state.currentUser);
     pullupState.ghostActive = ghostModeEnabled() && !!state.pullupLast;
@@ -16030,12 +16044,36 @@ function tickPullupWarmup() {
     updatePullupThermometer(pullupState.count);
     updatePullupHighscoreMessage(pullupState.count);
     speak(pickFrom(PULLUP_START_LINES));
-    return;
+}
+
+// Manual fallback: no camera (denied, tracker failed, or "Count manually
+// instead" when the camera runs but can't lock on). +/− are the input.
+function enterPullupManual() {
+  pullupCamera.stop();
+  resetBodyFraming("pullup-camera-video");
+  hidePullupPoseBox();
+  hidePullupStatusBanner();
+  $("pullup-camera-video").closest(".camera-wrap").classList.add("hidden");
+  pullupState.stage = "manual";
+  pullupState.phase = "manual";
+  pullupState.paused = false;
+  showPullupCountStage();
+}
+
+// +/− work in camera and manual counting: + is a full rep (cheers, records,
+// progression), − just corrects an extra count.
+function adjustPullupCount(delta) {
+  if (pullupState.stage !== "counting" && pullupState.stage !== "manual") return;
+  if (delta > 0) {
+    pullupState.count += 1;
+    onPullupRepCounted(pullupState.count);
+  } else if (pullupState.count > 0) {
+    pullupState.count -= 1;
+    $("pullup-rep-count").textContent = String(pullupState.count);
+    updatePullupThermometer(pullupState.count);
+    updatePullupHighscoreMessage(pullupState.count);
   }
-  if (elapsed > PULLUP_WARMUP_HINT_MS) {
-    $("pullup-cal-error").textContent = "Still watching — show a straight-arm dead hang, put your chin clearly over the bar, then return to hang.";
-    $("pullup-cal-error").classList.remove("hidden");
-  }
+  vibrate(25);
 }
 
 const pullupCamera = createCameraController({
@@ -16069,20 +16107,32 @@ async function startPullup() {
   let stream;
   try { stream = await pullupCamera.requestStream(); }
   catch {
-    toast("Camera access is required to count pull-ups. Please allow camera permission.", 4000);
+    toast("No camera access, so you're counting manually. Tap + for each pull-up.", 4000);
     detectorReady.catch(() => {});
+    await beginPullupSession(null);
+    enterPullupManual();
     return;
   }
   toast("Loading body tracker…", 2000);
   try { await detectorReady; }
   catch {
-    toast("Couldn't load the body tracking model. Check your connection and try again.", 4500);
+    toast("Couldn't load the body tracker, so you're counting manually. Tap + for each pull-up.", 4500);
     stream.getTracks().forEach((track) => track.stop());
+    await beginPullupSession(null);
+    enterPullupManual();
     return;
   }
+  await beginPullupSession(stream);
+  pullupCamera.startDetection();
+}
+
+// Shared by camera and manual starts: wake lock first (CLAUDE.md startX()
+// ordering note), then session state and the warmup stage.
+async function beginPullupSession(stream) {
   const video = $("pullup-camera-video");
   video.srcObject = stream;
-  try { await video.play(); } catch { /* autoplay quirks */ }
+  video.closest(".camera-wrap").classList.toggle("hidden", !stream);
+  if (stream) { try { await video.play(); } catch { /* autoplay quirks */ } }
   await acquireWakeLock();
   state.pullupActive = true;
   state.pullupStartedAt = new Date();
@@ -16101,7 +16151,6 @@ async function startPullup() {
   $("btn-pullup-stop").classList.add("hidden");
   $("btn-pullup-cancel").classList.remove("hidden");
   setChromeMinimized(true);
-  pullupCamera.startDetection();
 }
 
 function stopPullupHard() {
@@ -16128,7 +16177,7 @@ function pickPullupFunMessage(count) {
 async function completePullup() {
   const count = pullupState.count;
   if (count <= 0) {
-    toast("Complete one full dead-hang pull-up before stopping.", 3000);
+    toast("Complete one full pull-up before stopping (or tap + to add reps).", 3000);
     return;
   }
   pullupCamera.stop();
@@ -16187,6 +16236,9 @@ async function completePullup() {
 $("btn-pullup-start").addEventListener("click", startPullup);
 $("btn-pullup-cancel").addEventListener("click", stopPullupHard);
 $("btn-pullup-stop").addEventListener("click", completePullup);
+$("btn-pullup-manual").addEventListener("click", enterPullupManual);
+$("btn-pullup-plus").addEventListener("click", () => adjustPullupCount(1));
+$("btn-pullup-minus").addEventListener("click", () => adjustPullupCount(-1));
 
 // ------------------- dips mode -------------------
 // The posture math/state machine lives in modes/dip.js and is loaded only

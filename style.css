@@ -6905,11 +6905,11 @@ body:has(#screen-challenge-detail.active) #app {
 .feed-row.is-fresh,
 .feed-row:has(+ .feed-row.is-fresh) { border-bottom-color: transparent; border-top-color: transparent; }
 
-/* Dips: manual fallback — nudge the camera's count, or count by hand. */
-.dip-manual-adjust { display: flex; justify-content: center; gap: 1.2rem; margin-top: 0.6rem; }
-.dip-adjust-btn {
+/* Manual fallback (Dips, Pull-ups): nudge the camera's count, or count by hand. */
+.manual-adjust { display: flex; justify-content: center; gap: 1.2rem; margin-top: 0.6rem; }
+.manual-adjust-btn {
   width: 3rem; height: 3rem; border-radius: 50%;
   border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
   font-size: 1.5rem; font-weight: 700; line-height: 1; cursor: pointer;
 }
-.dip-adjust-btn:active { transform: scale(0.94); }
+.manual-adjust-btn:active { transform: scale(0.94); }

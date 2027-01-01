@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-title" content="Bonanza">
 <link rel="icon" href="icons/icon-192.png">
 
-<link rel="stylesheet" href="style.css?v=395">
+<link rel="stylesheet" href="style.css?v=396">
 <script>
   // Apply saved theme before first paint to avoid a flash of the wrong theme.
   try {
@@ -989,11 +989,16 @@
           <h2 class="squat-cal-title">Get your range</h2>
           <p class="workout-instructions">Do a full pull-up: dead hang, chin over the bar, then back to dead hang. It will count.</p>
           <p id="pullup-cal-error" class="settings-status err hidden"></p>
+          <button id="btn-pullup-manual" type="button" class="btn btn-secondary btn-small-wide">Count manually instead</button>
         </div>
         <div id="pullup-count-stage" class="rep-count-wrap hidden">
           <div id="pullup-rep-count" class="rep-count">0</div>
           <div class="rep-label">PULL-UPS</div>
           <div id="pullup-phase-indicator" class="squat-phase-indicator">DEAD HANG</div>
+          <div class="manual-adjust">
+            <button id="btn-pullup-minus" type="button" class="manual-adjust-btn" aria-label="One fewer pull-up">−</button>
+            <button id="btn-pullup-plus" type="button" class="manual-adjust-btn" aria-label="One more pull-up">+</button>
+          </div>
           <div id="pullup-thermometer-wrap" class="thermometer-wrap hidden">
             <div class="thermometer-track thermometer-track-notched">
               <div id="pullup-thermometer-fill" class="thermometer-fill"></div>
@@ -1041,9 +1046,9 @@
           <div id="dip-rep-count" class="rep-count">0</div>
           <div class="rep-label">DIPS</div>
           <div id="dip-phase-indicator" class="squat-phase-indicator">STRAIGHT ARMS</div>
-          <div id="dip-manual-adjust" class="dip-manual-adjust">
-            <button id="btn-dip-minus" type="button" class="dip-adjust-btn" aria-label="One fewer dip">−</button>
-            <button id="btn-dip-plus" type="button" class="dip-adjust-btn" aria-label="One more dip">+</button>
+          <div id="dip-manual-adjust" class="manual-adjust">
+            <button id="btn-dip-minus" type="button" class="manual-adjust-btn" aria-label="One fewer dip">−</button>
+            <button id="btn-dip-plus" type="button" class="manual-adjust-btn" aria-label="One more dip">+</button>
           </div>
           <div id="dip-thermometer-wrap" class="thermometer-wrap hidden">
             <div class="thermometer-track thermometer-track-notched">
@@ -2604,6 +2609,6 @@
 <div id="poker-hand-toast" class="glass-toast hidden" role="status" aria-live="polite"></div>
 <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-<script type="module" src="app.js?v=423"></script>
+<script type="module" src="app.js?v=424"></script>
 </body>
 </html>
