@@ -941,12 +941,17 @@
           <h2 id="squat-cal-title" class="squat-cal-title">Get your range</h2>
           <p id="squat-cal-instructions" class="workout-instructions">Squat up and down a couple of times — we'll start counting automatically.</p>
           <p id="squat-cal-error" class="settings-status err hidden"></p>
+          <button id="btn-squat-manual" type="button" class="btn btn-secondary btn-small-wide">Count manually instead</button>
         </div>
 
         <div id="squat-count-stage" class="rep-count-wrap hidden">
           <div id="squat-rep-count" class="rep-count">0</div>
           <div class="rep-label">SQUATS</div>
           <div id="squat-phase-indicator" class="squat-phase-indicator">STANDING</div>
+          <div class="manual-adjust">
+            <button id="btn-squat-minus" type="button" class="manual-adjust-btn" aria-label="One fewer squat">−</button>
+            <button id="btn-squat-plus" type="button" class="manual-adjust-btn" aria-label="One more squat">+</button>
+          </div>
           <div id="squat-thermometer-wrap" class="thermometer-wrap hidden">
             <div class="thermometer-track thermometer-track-notched">
               <div id="squat-thermometer-fill" class="thermometer-fill"></div>
@@ -1461,12 +1466,17 @@
           <h2 id="situp-cal-title" class="squat-cal-title">Get your range</h2>
           <p id="situp-cal-instructions" class="workout-instructions">Do a couple of crunches — we'll start counting automatically.</p>
           <p id="situp-cal-error" class="settings-status err hidden"></p>
+          <button id="btn-situp-manual" type="button" class="btn btn-secondary btn-small-wide">Count manually instead</button>
         </div>
 
         <div id="situp-count-stage" class="rep-count-wrap hidden">
           <div id="situp-rep-count" class="rep-count">0</div>
           <div class="rep-label">CRUNCHES</div>
           <div id="situp-phase-indicator" class="squat-phase-indicator">LYING BACK</div>
+          <div class="manual-adjust">
+            <button id="btn-situp-minus" type="button" class="manual-adjust-btn" aria-label="One fewer crunch">−</button>
+            <button id="btn-situp-plus" type="button" class="manual-adjust-btn" aria-label="One more crunch">+</button>
+          </div>
           <div id="situp-thermometer-wrap" class="thermometer-wrap hidden">
             <div class="thermometer-track thermometer-track-notched">
               <div id="situp-thermometer-fill" class="thermometer-fill"></div>
@@ -2609,6 +2619,6 @@
 <div id="poker-hand-toast" class="glass-toast hidden" role="status" aria-live="polite"></div>
 <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-<script type="module" src="app.js?v=424"></script>
+<script type="module" src="app.js?v=425"></script>
 </body>
 </html>

@@ -15418,7 +15418,7 @@ function checkSquatFaceLostTimeout() {
 
 function updateSquatPhaseIndicator(phase) {
   const el = $("squat-phase-indicator");
-  el.textContent = phase === "down" ? "SQUATTING" : "STANDING";
+  el.textContent = squatState.stage === "manual" ? "TAP + FOR EACH SQUAT" : phase === "down" ? "SQUATTING" : "STANDING";
   el.classList.toggle("is-down", phase === "down");
 }
 
@@ -15531,9 +15531,10 @@ function processSquatRatio(ratio) {
   const result = squatState.counter.advance(ratio, now);
   squatState.phase = result.phase;
   updateSquatPhaseIndicator(result.phase);
+  // Count our own total (not result.count) so manual +/− corrections stick.
   if (result.counted) {
-    squatState.count = result.count;
-    onSquatRepCounted(result.count);
+    squatState.count += 1;
+    onSquatRepCounted(squatState.count);
   }
 }
 
@@ -15680,7 +15681,7 @@ function tickSquatWarmup() {
 
   if (elapsed > SQUAT_WARMUP_HINT_MS) {
     const pct = Math.min(99, Math.round((squatSwing(standY, squatY) / SQUAT_MIN_SWING) * 100));
-    $("squat-cal-error").textContent = `Still watching (${pct}%) — squat a little deeper, or step back so your whole body is in frame.`;
+    $("squat-cal-error").textContent = `Still watching (${pct}%) — squat a little deeper, or step back so your whole body is in frame. Or tap Count manually instead.`;
     $("squat-cal-error").classList.remove("hidden");
   }
 }
@@ -15733,21 +15734,33 @@ async function startSquat() {
   try {
     stream = await squatCamera.requestStream();
   } catch (e) {
-    toast("Camera access is required to count squats. Please allow camera permission.", 4000);
+    toast("No camera access, so you're counting manually. Tap + for each squat.", 4000);
     detectorReady.catch(() => {});
+    await beginSquatSession(null);
+    enterSquatManual();
     return;
   }
   toast("Loading body tracker…", 2000);
   try {
     await detectorReady;
   } catch (e) {
-    toast("Couldn't load the body tracking model. Check your connection and try again.", 4500);
+    toast("Couldn't load the body tracker, so you're counting manually. Tap + for each squat.", 4500);
     stream.getTracks().forEach((t) => t.stop());
+    await beginSquatSession(null);
+    enterSquatManual();
     return;
   }
+  await beginSquatSession(stream);
+  squatCamera.startDetection();
+}
+
+// Shared by camera and manual starts: wake lock first (CLAUDE.md startX()
+// ordering note), then session state and the warmup stage.
+async function beginSquatSession(stream) {
   const video = $("squat-camera-video");
   video.srcObject = stream;
-  try { await video.play(); } catch (e) { /* autoplay quirks */ }
+  video.closest(".camera-wrap").classList.toggle("hidden", !stream);
+  if (stream) { try { await video.play(); } catch (e) { /* autoplay quirks */ } }
 
   await acquireWakeLock();
 
@@ -15757,8 +15770,38 @@ async function startSquat() {
   $("squat-idle").classList.add("hidden");
   $("squat-in-progress").classList.remove("hidden");
   setChromeMinimized(true);
-  squatCamera.startDetection();
   beginSquatWarmup();
+}
+
+// Manual fallback: no camera (denied, tracker failed, or "Count manually
+// instead" when the camera runs but can't lock on). +/− are the input.
+function enterSquatManual() {
+  squatCamera.stop();
+  resetBodyFraming("squat-camera-video");
+  squatState.calSamples = [];
+  hideSquatFaceBox();
+  $("squat-camera-video").closest(".camera-wrap").classList.add("hidden");
+  beginSquatCounting({ down: 1, up: 0 });
+  resetBodyFraming("squat-camera-video");
+  squatState.clapGesture = null;
+  squatState.stage = "manual";
+  updateSquatPhaseIndicator("up");
+}
+
+// +/− work in camera and manual counting: + is a full rep (cheers, records,
+// progression), − just corrects an extra count.
+function adjustSquatCount(delta) {
+  if (squatState.stage !== "counting" && squatState.stage !== "manual") return;
+  if (delta > 0) {
+    squatState.count += 1;
+    onSquatRepCounted(squatState.count);
+  } else if (squatState.count > 0) {
+    squatState.count -= 1;
+    $("squat-rep-count").textContent = String(squatState.count);
+    updateSquatThermometer(squatState.count);
+    updateSquatHighscoreMessage(squatState.count);
+  }
+  vibrate(25);
 }
 
 function stopSquatHard() {
@@ -15858,6 +15901,9 @@ async function completeSquat() {
 $("btn-squat-start").addEventListener("click", startSquat);
 $("btn-squat-cancel").addEventListener("click", stopSquatHard);
 $("btn-squat-stop").addEventListener("click", completeSquat);
+$("btn-squat-manual").addEventListener("click", enterSquatManual);
+$("btn-squat-plus").addEventListener("click", () => adjustSquatCount(1));
+$("btn-squat-minus").addEventListener("click", () => adjustSquatCount(-1));
 
 // ------------------- pull-ups mode -------------------
 // The posture math/state machine lives in modes/pullup.js and is loaded only
@@ -17771,7 +17817,7 @@ function hideSitupFaceBox() { $("situp-face-box").classList.add("hidden"); }
 
 function updateSitupPhaseIndicator(phase) {
   const el = $("situp-phase-indicator");
-  el.textContent = phase === "down" ? "LYING BACK" : "CRUNCHED";
+  el.textContent = situpState.stage === "manual" ? "TAP + FOR EACH CRUNCH" : phase === "down" ? "LYING BACK" : "CRUNCHED";
 }
 
 function situpInGhostPhase() {
@@ -17886,9 +17932,10 @@ function processSitupRatio(ratio) {
   const result = situpState.counter.advance(ratio, now);
   situpState.phase = result.phase;
   updateSitupPhaseIndicator(result.phase);
+  // Count our own total (not result.count) so manual +/− corrections stick.
   if (result.counted) {
-    situpState.count = result.count;
-    onSitupRepCounted(result.count);
+    situpState.count += 1;
+    onSitupRepCounted(situpState.count);
   }
 }
 
@@ -17970,7 +18017,7 @@ function tickSitupWarmup() {
 
   if (elapsed > SITUP_WARMUP_HINT_MS) {
     const pct = Math.min(99, Math.round((situpSwing(crunchRatio, lieRatio) / SITUP_MIN_SWING) * 100));
-    $("situp-cal-error").textContent = `Still watching (${pct}%) — move the phone closer to your feet, or crunch up higher.`;
+    $("situp-cal-error").textContent = `Still watching (${pct}%) — move the phone closer to your feet, or crunch up higher. Or tap Count manually instead.`;
     $("situp-cal-error").classList.remove("hidden");
   }
 }
@@ -18014,21 +18061,33 @@ async function startSitup() {
   try {
     stream = await situpCamera.requestStream();
   } catch (e) {
-    toast("Camera access is required to count crunches. Please allow camera permission.", 4000);
+    toast("No camera access, so you're counting manually. Tap + for each crunch.", 4000);
     detectorReady.catch(() => {});
+    await beginSitupSession(null);
+    enterSitupManual();
     return;
   }
   toast("Loading face detector…", 2000);
   try {
     await detectorReady;
   } catch (e) {
-    toast("Couldn't load the face detection model. Check your connection and try again.", 4500);
+    toast("Couldn't load the face detector, so you're counting manually. Tap + for each crunch.", 4500);
     stream.getTracks().forEach((t) => t.stop());
+    await beginSitupSession(null);
+    enterSitupManual();
     return;
   }
+  await beginSitupSession(stream);
+  situpCamera.startDetection();
+}
+
+// Shared by camera and manual starts: wake lock first (CLAUDE.md startX()
+// ordering note), then session state and the warmup stage.
+async function beginSitupSession(stream) {
   const video = $("situp-camera-video");
   video.srcObject = stream;
-  try { await video.play(); } catch (e) { /* autoplay quirks */ }
+  video.closest(".camera-wrap").classList.toggle("hidden", !stream);
+  if (stream) { try { await video.play(); } catch (e) { /* autoplay quirks */ } }
 
   await acquireWakeLock();
 
@@ -18036,8 +18095,34 @@ async function startSitup() {
   $("situp-idle").classList.add("hidden");
   $("situp-in-progress").classList.remove("hidden");
   setChromeMinimized(true);
-  situpCamera.startDetection();
   beginSitupWarmup();
+}
+
+// Manual fallback: no camera (denied, tracker failed, or "Count manually
+// instead" when the camera runs but can't lock on). +/− are the input.
+function enterSitupManual() {
+  situpCamera.stop();
+  hideSitupFaceBox();
+  $("situp-camera-video").closest(".camera-wrap").classList.add("hidden");
+  beginSitupCounting({ down: 1, up: 0 });
+  situpState.stage = "manual";
+  updateSitupPhaseIndicator("up");
+}
+
+// +/− work in camera and manual counting: + is a full rep (cheers, records,
+// progression), − just corrects an extra count.
+function adjustSitupCount(delta) {
+  if (situpState.stage !== "counting" && situpState.stage !== "manual") return;
+  if (delta > 0) {
+    situpState.count += 1;
+    onSitupRepCounted(situpState.count);
+  } else if (situpState.count > 0) {
+    situpState.count -= 1;
+    $("situp-rep-count").textContent = String(situpState.count);
+    updateSitupThermometer(situpState.count);
+    updateSitupHighscoreMessage(situpState.count);
+  }
+  vibrate(25);
 }
 
 function stopSitupHard() {
@@ -18126,6 +18211,9 @@ async function completeSitup() {
 $("btn-situp-start").addEventListener("click", startSitup);
 $("btn-situp-cancel").addEventListener("click", stopSitupHard);
 $("btn-situp-stop").addEventListener("click", completeSitup);
+$("btn-situp-manual").addEventListener("click", enterSitupManual);
+$("btn-situp-plus").addEventListener("click", () => adjustSitupCount(1));
+$("btn-situp-minus").addEventListener("click", () => adjustSitupCount(-1));
 
 // ------------------- Kettlebell workouts -------------------
 // Timer-driven preset workouts with user-confirmed reps (see
